@@ -1,3 +1,4 @@
+import { Copilot } from "./Copilot";
 import { Assistant } from "./Assistant";
 import { Dial, Schedule } from "./Schedule";
 import { suggest } from "./planner";
@@ -240,7 +241,7 @@ function backup(state: Workspace) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
-const pages = ["Today", "Planner", "Habits", "Journal"];
+const pages = ["Today", "Planner", "Habits", "Journal", "Copilot"];
 function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
   const [status, report] = useState("PostgreSQL connected");
   const [store] = useState(() => persistence(snapshot, report));
@@ -769,6 +770,14 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
             {(week || !list.length) && agenda}
             <Timer owner={snapshot.owner} />
           </>
+        ) : page === "Copilot" ? (
+          <Copilot
+            owner={snapshot.owner}
+            db={db}
+            patch={patch}
+            date={date}
+            select={setDate}
+          />
         ) : (
           journal
         )}

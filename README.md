@@ -2,6 +2,29 @@
 
 A local personal planner built with React, TypeScript, ASP.NET Core 10 and PostgreSQL. The garden rewards daily habits. The clock connects your schedule to the current time. Task classification runs in the browser.
 
+## Phase 06.2 · Life Copilot
+
+Start from a committed Phase 06.1 checkout. Stop any old server and run `./Start.ps1 -Rebuild` in PowerShell. Keep your usual database option. The first launch automatically adds the nullable `protected_groq_key` column to `lifeos_accounts`. The database role must be able to alter that table.
+
+- **Copilot** opens the persistent workspace. The small **Ask Life OS** dialog is still available for temporary chats. The new workspace keeps the last 40 exchanges in the account's PostgreSQL workspace. Clear them in Copilot settings. JSON exports contain these exchanges. Do not enter secrets in chat.
+- **Weekly report** uses the Monday–Sunday week containing the selected date. Completed focus minutes use estimated durations. **Coach me** and the weekly chart suggest next steps. Recommendations appear within the app. There are no background notifications.
+- **Plan my week** applies the 60-day scheduling model to each remaining day in that week. It proposes times for unscheduled or flexible work on the original day. Review before applying. Fixed and completed tasks stay put.
+- **Break down a task** uses local templates for study, software work, writing, wellness and other tasks. Choose an unfinished task of three minutes or more that is not fixed. Applying replaces it with three steps whose durations add up to the original duration.
+- Choose **English** or **සිංහල**. Try “Add reading at 16:00 for 30 min” or “එක් කරන්න පාඩම් කිරීම 16:00 මිනිත්තු 30”. The Sinhala controls offer weekly plans, reports, coaching and habits. Some interface labels remain English. Open-ended bilingual conversation requires cloud chat.
+- The microphone uses browser speech recognition and places the transcript in the composer for review. **Listen** uses speech synthesis. Browser services may process audio or text online. Microphone permissions and available voices vary by language and device.
+
+### Personal keys and data sharing
+
+Copilot starts in local mode. Use **Copilot → Settings** to save a personal Groq key, then turn on **Enable Groq chat**. A saved key is untested until a reply succeeds. A green indicator means the last cloud response succeeded. If a request fails, Copilot shows the local response. Weekly planning, task creation drafts and breakdowns run locally.
+
+With cloud enabled, Copilot sends your question, daily planner facts, habit suggestion, weekly summary and up to five previous Groq exchanges (1,800 history characters) to the provider. It excludes journal text and daily notes unless pasted into the chat. The older quick assistant keeps its own opt-in and session-only conversation.
+
+ASP.NET Core Data Protection protects each personal key with an account-specific purpose. The API returns status only. The key is excluded from workspace exports. Keep the app on loopback and protect the server's OS account and Data Protection key ring. Losing the ring may require re-entering the key. A personal key overrides the optional shared server key for both assistants. Removing it restores the server fallback if set.
+
+### Checks
+
+Run `npm test --prefix web`, `npm run build --prefix web` and `dotnet build LifeOS.slnx -c Release`. The existing CI workflow includes those checks. For optional browser tests use a disposable PostgreSQL database, no server Groq key, and Python Playwright with Chromium. Run `python tests/copilot.py` on the built app at port 5184. The test creates isolated accounts and simulates provider replies. Check real speech and a live key separately on your device.
+
 ## Phase 06.1 · Interactive calendar
 
 Open **Planner → Day** or select the small clock on Today. Choose **Full screen** to fill the browser window. Escape closes an open editor first, then exits the expanded calendar. The compact Today dashboard still has the original timeline and quick planning controls.

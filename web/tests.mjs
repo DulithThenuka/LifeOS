@@ -218,3 +218,76 @@ import { angle, rotate, optimize } from "./src/optimizer.ts";
     "Passed clock rotation, completion history, pinned blocks, priorities and no-fit cases",
   );
 }
+
+import {
+  context,
+  divide,
+  localReply,
+  remember,
+  week,
+  weeklyPlan,
+} from "./src/copilotLogic.ts";
+{
+  const db = initial(),
+    date = "2026-12-21",
+    now = new Date(date + "T08:01");
+  const first = {
+    id: 1,
+    title: "Write report",
+    kind: "Focus",
+    min: 71,
+    time: null,
+  };
+  const fixed = { ...first, id: 2, title: "Meeting", time: 600, fixed: true };
+  db.days[date] = {
+    ...empty(),
+    note: "PRIVATE",
+    dayNote: "HIDDEN",
+    tasks: [first, fixed],
+  };
+  db.days["2026-12-22"] = {
+    ...empty(),
+    tasks: [
+      { ...first, id: 3 },
+      { ...fixed, done: true },
+    ],
+  };
+  const stats = week(db, date, false);
+  assert.equal(stats.total, 4);
+  assert.equal(stats.done, 1);
+  assert.equal(stats.open, 2);
+  const plan = weeklyPlan(db, date, false, now);
+  assert.equal(plan.lines.length, 2);
+  assert.equal(first.time, null);
+  assert.equal(plan.days[date].tasks[1].time, 600);
+  db.days = plan.days;
+  const split = divide(db, date, 1, false).days[date].tasks;
+  assert.equal(split.length, 4);
+  assert.equal(split[2].time + split[2].min, split[0].time + 71);
+  for (const t of split) assert.ok(!conflict(split, t.id, t.time, t.min));
+  assert.throws(() => divide(db, date, 2, false));
+  assert.match(localReply(db, date, "සති වාර්තාව", true).text, /අවසන් කළ/);
+  for (let i = 0; i < 42; i++)
+    db.conversation = remember(db.conversation ?? [], {
+      q: "Q" + i,
+      a: "A" + i,
+      date,
+      source: i === 41 ? "Local" : "Groq",
+    });
+  assert.equal(db.conversation.length, 40);
+  const payload = context(db, date);
+  assert.ok(!/PRIVATE|HIDDEN|Q41/.test(JSON.stringify(payload)));
+  assert.ok(payload.history.includes("Q40"));
+  console.log(
+    "Passed Copilot weekly totals, previews, time preservation, history limits and context privacy",
+  );
+}
+{
+  const result = localReply(
+    initial(),
+    "2026-12-21",
+    "එක් කරන්න පාඩම් කිරීම 16:00 මිනිත්තු 30",
+    true,
+  );
+  assert.equal(result.proposal.days["2026-12-21"].tasks[0].time, 960);
+}

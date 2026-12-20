@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -24,6 +25,7 @@ await using (var init = source.CreateCommand("""
       revision bigint NOT NULL DEFAULT 0, state jsonb, imported boolean NOT NULL DEFAULT false,
       created_at timestamptz NOT NULL DEFAULT now()
     );
+    ALTER TABLE lifeos_accounts ADD COLUMN IF NOT EXISTS protected_groq_key text;
     CREATE UNIQUE INDEX IF NOT EXISTS lifeos_single_import ON lifeos_accounts(imported) WHERE imported;
     CREATE TABLE IF NOT EXISTS lifeos_sessions (
       id uuid PRIMARY KEY, account_id uuid NOT NULL REFERENCES lifeos_accounts(id) ON DELETE CASCADE,
@@ -188,12 +190,28 @@ app.MapPut("/api/workspace", async (Update update, HttpContext context, Cancella
     var revision = await cmd.ExecuteScalarAsync(ct);
     return revision == null ? Results.Conflict() : Results.Ok(new { revision });
 }).RequireAuthorization();
-app.MapPost("/api/assistant", (ChatInput input, HttpContext context, IHttpClientFactory clients,
+app.MapGet("/api/copilot/key", async (HttpContext context, IDataProtectionProvider protection,
     IConfiguration config, CancellationToken ct) =>
 {
-    if (context.Request.Headers["X-Workspace"] != Owner(context.User).ToString())
-        return Task.FromResult<IResult>(Results.Conflict());
-    return Assistant.Reply(input, clients, config, ct);
+    var owner = Owner(context.User);
+    if (context.Request.Headers["X-Workspace"] != owner.ToString()) return Results.Conflict();
+    var key = await CopilotKeys.Read(source, protection, owner, config, ct);
+    return Results.Ok(new { status = key.Status });
+}).RequireAuthorization();
+app.MapPut("/api/copilot/key", async (KeyChange change, HttpContext context,
+    IDataProtectionProvider protection, CancellationToken ct) =>
+{
+    var owner = Owner(context.User);
+    if (context.Request.Headers["X-Workspace"] != owner.ToString()) return Results.Conflict();
+    return await CopilotKeys.Write(source, protection, owner, change, ct);
+}).RequireAuthorization().RequireRateLimiting("assistant");
+app.MapPost("/api/assistant", async (ChatInput input, HttpContext context, IHttpClientFactory clients,
+    IDataProtectionProvider protection, IConfiguration config, CancellationToken ct) =>
+{
+    var owner = Owner(context.User);
+    if (context.Request.Headers["X-Workspace"] != owner.ToString()) return Results.Conflict();
+    var key = await CopilotKeys.Read(source, protection, owner, config, ct);
+    return await Assistant.Reply(input, clients, config, key.Value, ct);
 }).RequireAuthorization().RequireRateLimiting("assistant");
 if (await HasLegacy()) Console.WriteLine($"Phase 02 import code (keep private): {code}");
 await app.RunAsync();
@@ -207,6 +225,17 @@ static bool Valid(JsonElement root)
             root.GetProperty("name").GetString() is not { Length: <= 24 } ||
             root.GetProperty("labels").GetArrayLength() > 100) return false;
         root.GetProperty("dark").GetBoolean();
+        if (root.TryGetProperty("conversation", out var history))
+        {
+            if (history.GetArrayLength() > 40) return false;
+            foreach (var turn in history.EnumerateArray())
+            {
+                if (turn.GetProperty("q").GetString() is not {Length: > 0 and <= 600} ||
+                    turn.GetProperty("a").GetString() is not {Length: > 0 and <= 5000} ||
+                    turn.GetProperty("date").GetString() is not {Length: 10} ||
+                    turn.GetProperty("source").GetString() is not ("Local" or "Groq")) return false;
+            }
+        }
         var targets = new Dictionary<string, int>();
         foreach (var h in root.GetProperty("habits").EnumerateArray())
         {
