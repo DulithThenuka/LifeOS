@@ -1,3 +1,4 @@
+import { Assistant } from "./Assistant";
 import { Dial, Schedule } from "./Schedule";
 import { suggest } from "./planner";
 import { Water, Flower, Forest, Trophies, Breathe } from "./Garden";
@@ -644,6 +645,9 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
               Today
             </button>
           )}
+          <button className="askLife" onClick={() => open("Life assistant")}>
+            <I k="star" w={16} /> Ask Life OS
+          </button>
           <small className="sample" role="status">
             {status}
           </small>
@@ -766,7 +770,14 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
       </div>
       {modal && (
         <Modal key={modal} title={modal} close={close}>
-          {modal === "Trophy shelf" ? (
+          {modal === "Life assistant" ? (
+            <Assistant
+              db={db}
+              date={date}
+              owner={snapshot.owner}
+              save={(tasks) => update({ tasks })}
+            />
+          ) : modal === "Trophy shelf" ? (
             <Trophies g={g} />
           ) : modal === "Plan my day" ? (
             <Proposal

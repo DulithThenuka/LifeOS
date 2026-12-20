@@ -3,14 +3,14 @@ param([switch]$Rebuild, [switch]$UseInstalledPostgres)
 $ErrorActionPreference = "Stop"
 Set-Location -LiteralPath $PSScriptRoot
 if (!(Test-Path -LiteralPath '.\PHASE05.txt') -or !(Test-Path -LiteralPath '.\api\LifeOS.Api.csproj')) {
-    throw 'Incomplete Phase 05 folder. Extract the full ZIP before starting.'
+    throw 'Incomplete Life OS folder. Extract the full ZIP before starting.'
 }
 $busy = Get-NetTCPConnection -LocalPort 5184 -State Listen -ErrorAction SilentlyContinue
 if ($busy) {
     $ownerIds = ($busy | Select-Object -ExpandProperty OwningProcess -Unique) -join ', '
     throw "Port 5184 is already in use by PID $ownerIds. Stop the previous Life OS terminal with Ctrl+C, then retry. No process was stopped."
 }
-Write-Host 'Life OS Phase 05 - Interactive scheduling'
+Write-Host 'Life OS Phase 06 - Life assistant'
 function Invoke-LifeTool {
     param([string]$Program, [string[]]$Arguments)
     & $Program @Arguments

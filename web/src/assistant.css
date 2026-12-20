@@ -1,0 +1,149 @@
+.dates .askLife {
+  padding: 8px 13px;
+  border-radius: 20px;
+  background: var(--soft);
+  color: var(--accent);
+  gap: 5px;
+}
+dialog:has(.guide) {
+  width: min(94%, 560px);
+  padding: 20px;
+  max-height: 94dvh;
+}
+.guide {
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.guideHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  background: linear-gradient(115deg, var(--soft), var(--bg));
+  border-radius: 18px;
+  margin: 14px 0 0;
+}
+.guideHead span {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(
+    circle at 30% 18%,
+    #fce1ac,
+    #b598ee 40%,
+    #6650b4 78%
+  );
+  color: white;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font-size: 24px;
+  animation: glow 3s ease-in-out infinite alternate;
+}
+@keyframes glow {
+  to {
+    transform: rotate(18deg) scale(1.06);
+    box-shadow: 0 0 0 6px #ad91f329;
+  }
+}
+.guide small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.guideLog {
+  max-height: 34dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 4px 0;
+}
+.guideReply,
+.guideAsk,
+.guideDraft {
+  padding: 12px 14px;
+  border-radius: 16px;
+  margin: 9px 0;
+  background: var(--bg);
+  white-space: pre-line;
+  width: fit-content;
+  max-width: 94%;
+}
+.guideAsk {
+  margin-left: auto;
+  background: var(--soft);
+  color: var(--accent);
+}
+.guideDraft {
+  border: 1px solid var(--accent);
+  width: 100%;
+  max-width: none;
+  line-height: 1.8;
+}
+.guideDraft b {
+  color: var(--accent);
+  margin-right: 8px;
+}
+.guideDraft .inline {
+  margin-top: 10px;
+}
+.guideChips,
+.guide form {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+.guideChips {
+  flex-wrap: wrap;
+}
+.guideChips button {
+  font-size: 12px;
+  padding: 7px 10px;
+  border-radius: 16px;
+}
+.guide form input {
+  min-width: 0;
+  margin: 0;
+  font-size: 16px;
+}
+.guide form button {
+  font-size: 20px;
+  padding: 8px 17px;
+}
+.guide label {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  margin: 12px 0 4px;
+}
+.guide label input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.guideWait {
+  animation: think 1s ease-in-out infinite alternate;
+}
+@keyframes think {
+  to {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guideHead span,
+  .guideWait {
+    animation: none;
+  }
+}
+@media (max-width: 520px) {
+  dialog:has(.guide) {
+    padding: 14px;
+  }
+  .dates .askLife {
+    padding: 6px 8px;
+    margin-left: auto;
+  }
+  .guideLog {
+    max-height: 31dvh;
+  }
+}
