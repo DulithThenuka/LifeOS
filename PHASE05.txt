@@ -1,10 +1,12 @@
-Life OS 0.4 | The habit garden
-Keep this file with Start.ps1. It identifies the Phase 04 release.
+Life OS 0.5 | Interactive scheduling
+This marker identifies the Phase 05 release.
 
-1. Save your work, export a backup from your profile and stop older Life OS terminals with Ctrl+C. Do not delete your older folders or Docker volumes.
-2. Extract the ZIP into Downloads. The ZIP already includes the LifeOS-Phase04 folder.
-3. Start Docker Desktop. Run Start.cmd from this folder. If you used an installed PostgreSQL database instead, run Start-Installed-Postgres.cmd.
-4. Visit http://127.0.0.1:5184 and sign in with your existing account. For a Phase 02 upgrade without an account, read README.md before registering.
-5. Open Today to try the water pitcher, sky controls, tree, breathing orb and trophies. Select Habits to see every daily goal.
+Run now
+1. Stop the previous API with Ctrl+C after saving. Keep your old folders and Docker volume.
+2. Extract the ZIP directly into Downloads. The release includes a built frontend.
+3. Use Start.cmd with Docker Desktop or Start-Installed-Postgres.cmd if you already use installed PostgreSQL.
+4. Open http://127.0.0.1:5184 and sign in. Open Planner.
 
-The local API binds to port 5184. When the port is busy, stop the older server from its original terminal. The launcher never kills a process automatically.
+Develop with Git
+Follow GITHUB.md. Clone the included LifeOS.bundle before editing. The ZIP itself has no hidden Git folder.
+A source clone requires Node 24, the .NET 10 SDK and your existing database setup. Build with npm ci and npm run build in web.
