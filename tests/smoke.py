@@ -34,6 +34,36 @@ with sync_playwright() as pw:
     def click(name): p.get_by_role('button',name=name,exact=True).first.click()
     def saved():p.get_by_text('Saved to PostgreSQL').wait_for()
     click('Try example tasks')
+    p.get_by_label('Planner notes').fill('Bring the sketches')
+    saved()
+    lunch=p.locator('.railBlock').filter(has_text='Lunch with a friend')
+    def drag_lunch(dx):
+        lunch.scroll_into_view_if_needed()
+        b=lunch.bounding_box()
+        x,y=b['x']+12,b['y']+30
+        p.mouse.move(x,y)
+        p.mouse.down()
+        p.mouse.move(x+dx,y,steps=6)
+        p.mouse.up()
+    drag_lunch(120)
+    saved()
+    assert '13:30' in lunch.inner_text()
+    drag_lunch(-480)
+    p.get_by_text('That time overlaps',exact=False).wait_for()
+    assert '13:30' in lunch.inner_text()
+    lunch.click()
+    p.get_by_label('Scheduling').select_option('event')
+    click('Save')
+    saved()
+    assert 'Fixed event' in lunch.get_attribute('aria-label')
+    click('Week')
+    assert p.locator('.weekCell').count()==7
+    click('Next week')
+    assert p.locator('.weekCell').count()==7
+    click('Previous week')
+    click('Day')
+    click('Today')
+    print('Passed pointer drag, collision rollback, edit to fixed event and week navigation')
     click('Increase Water')
     click('Great')
     p.get_by_label('Daily note').fill('Restart check')
@@ -48,6 +78,7 @@ with sync_playwright() as pw:
     saved()
     p.reload()
     p.get_by_text('1 / 8 glasses').wait_for()
+    assert p.get_by_label('Planner notes').input_value()=='Bring the sketches'
     assert p.get_by_label('Daily note').input_value()=='Restart check'
     for w in [1366,768,390,360]:
         p.set_viewport_size({'width':w,'height':844})
@@ -85,6 +116,7 @@ with sync_playwright() as pw:
     if os.getenv('QA_CAPTURE'):
         p.evaluate('window.scrollTo(0,0)');p.screenshot(path='../desktop.png')
         p.set_viewport_size({'width':390,'height':850})
+        p.wait_for_timeout(450)
         p.screenshot(path='../mobile.png')
     p.reload()
     p.get_by_text('Level 2 · 100 XP').wait_for()

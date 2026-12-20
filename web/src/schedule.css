@@ -1,0 +1,417 @@
+.landscape .phaseDial {
+  position: absolute;
+  right: 10%;
+  top: 51%;
+  width: 218px;
+  aspect-ratio: 1;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: #ffffff99;
+  box-shadow: 0 12px 30px #31265635;
+  backdrop-filter: blur(10px);
+  padding: 0;
+  color: #282346;
+  animation: appear 0.55s ease-out;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    scale: 0.92;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+.phaseDial svg {
+  width: 100%;
+  height: 100%;
+}
+.phaseDial svg g {
+  transition: transform 1s linear;
+}
+.dialText {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  width: 54%;
+  gap: 2px;
+}
+.dialText small {
+  color: #675888;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+}
+.dialText strong {
+  font: 28px Georgia;
+}
+.dialText b {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+  font-size: 12px;
+}
+.landscape:has(.phaseDial) {
+  min-height: 324px;
+}
+.landscape:has(.phaseDial) .meadow {
+  right: 25%;
+  width: 29%;
+}
+.landscape:has(.phaseDial) .sky-switch {
+  right: 4%;
+  top: 12px;
+}
+.schedule {
+  overflow: hidden;
+}
+.scheduleHead {
+  flex-wrap: wrap;
+}
+.scheduleHead .actions {
+  flex-wrap: wrap;
+}
+.viewToggle {
+  display: flex;
+  background: var(--bg);
+  padding: 3px;
+  border-radius: 12px;
+}
+.viewToggle button {
+  padding: 8px 15px;
+  color: var(--muted);
+}
+.viewToggle [aria-pressed="true"] {
+  background: var(--card);
+  color: var(--accent);
+  box-shadow: 0 2px 5px #1c184b18;
+}
+.dayLine,
+.railTools {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.dayLine b {
+  margin-right: auto;
+  overflow-wrap: anywhere;
+}
+.dayLine span,
+.coming {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dayLine i,
+.coming i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.railTools {
+  justify-content: space-between;
+  gap: 3px;
+}
+.railTools button {
+  color: var(--accent);
+}
+.railScroll {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  margin: 8px 0;
+  scrollbar-color: #ccc8e3 transparent;
+}
+.railTrack {
+  width: 2880px;
+  height: 118px;
+  position: relative;
+  background: repeating-linear-gradient(
+    to right,
+    var(--line) 0 1px,
+    transparent 1px 120px
+  );
+}
+.railHour {
+  position: absolute;
+  top: 2px;
+  padding-left: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.railTrack .railBlock {
+  position: absolute;
+  top: 31px;
+  min-width: 0;
+  height: 70px;
+  overflow: hidden;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  color: white;
+  border-radius: 10px;
+  transition: none;
+  box-shadow: 0 4px 7px #23185412;
+}
+.railBlock span {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  padding: 0 9px;
+  font-size: 12px;
+}
+.railBlock span + span {
+  font-size: 11px;
+}
+.railBlock.finished {
+  opacity: 0.68;
+  text-decoration: line-through;
+}
+.railBlock.pinned {
+  cursor: pointer;
+}
+.railBlock.moving {
+  cursor: grabbing;
+  z-index: 4;
+  box-shadow: 0 8px 16px #3a346443;
+  transform: translateY(-5px);
+}
+.nowLine {
+  position: absolute;
+  height: 110px;
+  border-left: 2px solid #ea456f;
+  pointer-events: none;
+  z-index: 2;
+}
+.nowLine b {
+  margin-left: -20px;
+  background: #ce295e;
+  color: white;
+  border-radius: 12px;
+  padding: 3px 7px;
+  font-size: 11px;
+}
+.freeMessage {
+  position: sticky;
+  left: 15px;
+  top: 60px;
+  background: var(--card);
+  padding: 6px;
+  color: var(--muted);
+}
+.hintLine {
+  font-size: 13px;
+  min-height: 22px;
+  color: var(--accent);
+}
+.barGrid {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  height: 50px;
+  gap: 4px;
+  margin: 12px 0 32px;
+}
+.barGrid button {
+  position: relative;
+  padding: 0;
+  border-radius: 5px;
+  background: var(--bg);
+  align-items: end;
+}
+.barGrid span {
+  width: 100%;
+  border-radius: 5px;
+}
+.barGrid small {
+  position: absolute;
+  top: 54px;
+  font-size: 11px;
+}
+.numbers,
+.dayExtras,
+.weekGrid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 15px 0;
+}
+.numbers div {
+  padding: 12px 15px;
+  background: var(--soft);
+  border-radius: 12px;
+}
+.numbers div:nth-child(2) {
+  background: #e2f6ec;
+  color: #195344;
+  --muted: #315f52;
+}
+.numbers div:nth-child(4) {
+  background: #fce5ee;
+  color: #772e4f;
+  --muted: #864261;
+}
+.numbers b {
+  font-size: 19px;
+}
+.dayExtras {
+  grid-template-columns: 1fr 1fr;
+  gap: 26px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  margin: 18px 0 0;
+}
+.dayExtras h3 {
+  font: 22px Georgia;
+  margin: 0 0 8px;
+}
+.dayExtras textarea {
+  min-height: 90px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.coming {
+  width: 100%;
+  justify-content: start;
+  padding: 8px 0;
+  text-align: left;
+}
+.coming span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.coming small {
+  font-size: 12px;
+}
+.weekGrid {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 7px;
+}
+.weekCell {
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-start;
+  flex-direction: column;
+  min-height: 175px;
+  background: var(--bg);
+  font-size: 13px;
+  padding: 10px;
+  text-align: left;
+}
+.weekCell.picked {
+  outline: 2px solid var(--accent);
+}
+.weekCell span {
+  border-left: 3px solid;
+  padding: 6px;
+  background: var(--card);
+  border-radius: 5px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 900px) {
+  .weekGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .landscape .phaseDial {
+    right: 5%;
+    width: 198px;
+  }
+  .landscape:has(.phaseDial) .intro {
+    max-width: 55%;
+  }
+}
+@media (max-width: 700px) {
+  .landscape:has(.phaseDial) {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 66px 16px 18px;
+  }
+  .landscape .phaseDial {
+    position: relative;
+    transform: none;
+    align-self: flex-end;
+    top: auto;
+    right: 0;
+    width: 179px;
+  }
+  .landscape:has(.phaseDial) .intro {
+    max-width: 100%;
+  }
+  .landscape:has(.phaseDial) .meadow {
+    left: 3%;
+    width: 40%;
+  }
+  .dialText strong {
+    font-size: 22px;
+  }
+  .dialText b {
+    font-size: 11px;
+  }
+  .dayExtras {
+    grid-template-columns: 1fr;
+  }
+  .weekGrid {
+    grid-template-columns: 1fr;
+  }
+  .weekCell {
+    min-height: 80px;
+  }
+  .numbers {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .barGrid {
+    gap: 2px;
+  }
+  .railTools small {
+    max-width: 78%;
+  }
+  .scheduleHead .actions {
+    gap: 5px;
+  }
+  .viewToggle button {
+    padding: 7px 10px;
+  }
+  .dayLine b {
+    width: 100%;
+  }
+  .scheduleHead .soft {
+    font-size: 12px;
+  }
+  .scheduleHead h2 {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landscape .phaseDial {
+    animation: none;
+  }
+}
+.landscape .phaseDial {
+  transition: filter 0.2s;
+}
+.railBlock {
+  touch-action: none;
+}
+@media (max-width: 700px) {
+  .landscape:has(.phaseDial) .art > svg {
+    right: -86px;
+  }
+  .landscape .phaseDial {
+    align-self: flex-end;
+    flex: none;
+  }
+}

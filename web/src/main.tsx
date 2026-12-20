@@ -1,3 +1,5 @@
+import { Dial, Schedule } from "./Schedule";
+import { suggest } from "./planner";
 import { Water, Flower, Forest, Trophies, Breathe } from "./Garden";
 import { growth, skyAt, periods } from "./growth";
 import {
@@ -18,7 +20,6 @@ import {
   mins,
   kinds,
   predict,
-  slots,
   sample,
   type Task,
   type Day,
@@ -28,6 +29,7 @@ import {
 import { load, persistence } from "./storage";
 import "./style.css";
 import "./garden.css";
+import "./schedule.css";
 
 function I({ k, w = 18 }: { k: string; w?: number }) {
   return (
@@ -146,13 +148,32 @@ function Proposal({
       : 480,
   );
   const [end, until] = useState(start >= 1200 ? 1439 : 1260);
-  const draft = slots(tasks, start, end);
+  const [replan, setReplan] = useState(false);
+  const draft = suggest(
+    tasks,
+    start,
+    end,
+    replan,
+    date === dateKey() ? now.getHours() * 60 + now.getMinutes() : null,
+  );
+  const changes = draft
+    .filter((t) => t.time !== null && t.time !== t.oldTime)
+    .map(({ oldTime, ...t }) => ({ ...t, flexible: true }));
+
   return (
     <>
       <p>
         The local classifier suggests categories. Priorities go first, then
         focus work. Fixed times stay in place.
       </p>
+      <label className="inline">
+        <input
+          type="checkbox"
+          checked={replan}
+          onChange={(e) => setReplan(e.target.checked)}
+        />
+        Replan flexible tasks
+      </label>
       <div className="two">
         <label>
           From
@@ -179,7 +200,14 @@ function Proposal({
               {t.kind} · {t.min} min
             </small>
           </span>
-          <b>{t.time === null ? "No room" : stamp(t.time)}</b>
+          <b>
+            {t.oldTime !== null ? stamp(t.oldTime) + " → " : ""}
+            {t.time === null
+              ? t.oldTime === null
+                ? "No room"
+                : "Keep"
+              : stamp(t.time)}
+          </b>
         </div>
       ))}
       {draft.length === 0 ? (
@@ -192,8 +220,8 @@ function Proposal({
       ) : (
         <button
           className="primary wide"
-          disabled={!draft.some((t) => t.time !== null)}
-          onClick={() => apply(draft)}
+          disabled={!changes.length}
+          onClick={() => apply(changes)}
         >
           Apply schedule
         </button>
@@ -279,8 +307,13 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
       )
         return alert("Pick a free time within this day or leave it blank.");
       const kind = (field("kind") as Kind) || predict(title, db.labels);
+      const fixed = field("mode") === "event";
+      if (fixed && time === null)
+        return alert("Choose a start time for this event.");
       const task = {
         ...editing,
+        fixed,
+        flexible: field("mode") === "flexible" || time === null,
         id: editing?.id ?? Date.now(),
         title,
         min,
@@ -301,7 +334,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
   const [clock, setClock] = useState(new Date());
   const [preview, setPreview] = useState("Auto");
   useEffect(() => {
-    const id = setInterval(() => setClock(new Date()), 15000);
+    const id = setInterval(() => setClock(new Date()), 1000);
     return () => clearInterval(id);
   }, []);
   const today = dateKey(clock),
@@ -430,6 +463,24 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
       </div>
     </article>
   );
+  const [week, view] = useState(false);
+  const schedule = (
+    <Schedule
+      week={week}
+      view={view}
+      day={day}
+      date={date}
+      db={db}
+      time={clock}
+      update={update}
+      select={(d) => {
+        go("Planner");
+        setDate(d);
+      }}
+      edit={edit}
+      plan={() => open("Plan my day")}
+    />
+  );
   const agenda = (
     <article className="agenda">
       <div className="row">
@@ -477,7 +528,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
             </button>
             <button className="detail" onClick={() => edit(t)}>
               <span>
-                {t.star ? "★ " : ""}
+                {t.fixed ? "◆ " : t.star ? "★ " : ""}
                 {t.title}
                 <small>
                   {t.kind} · {t.min} min
@@ -540,7 +591,10 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
                 className={page === p ? "active" : ""}
                 onClick={() => {
                   go(p);
-                  if (p === "Today") setDate(dateKey());
+                  if (p === "Today") {
+                    view(false);
+                    setDate(dateKey());
+                  }
                 }}
               >
                 <I k={p} />
@@ -633,6 +687,9 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
                 />
               ))}
             </div>
+            {page === "Today" && (
+              <Dial day={day} time={clock} open={() => go("Planner")} />
+            )}
             <div className="intro">
               <h1>
                 {page === "Today"
@@ -671,6 +728,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
         ) : (
           <h1>{page}</h1>
         )}
+        {page === "Today" && schedule}
         {page === "Today" ? (
           <section className="grid">
             <div>
@@ -695,6 +753,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
           </>
         ) : page === "Planner" ? (
           <>
+            {schedule}
             {agenda}
             <Timer owner={snapshot.owner} />
           </>
@@ -827,6 +886,25 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
                       />
                     </label>
                   </div>
+                  <label>
+                    Scheduling
+                    <select
+                      name="mode"
+                      defaultValue={
+                        editing?.fixed
+                          ? "event"
+                          : editing?.flexible
+                            ? "flexible"
+                            : "task"
+                      }
+                    >
+                      <option value="task">Task · keep chosen time</option>
+                      <option value="flexible">
+                        Flexible task · allow replanning
+                      </option>
+                      <option value="event">Fixed event · lock time</option>
+                    </select>
+                  </label>
                   <label>
                     Category
                     <select name="kind" defaultValue={editing?.kind ?? ""}>

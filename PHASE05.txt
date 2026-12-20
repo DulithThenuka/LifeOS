@@ -1,0 +1,12 @@
+Life OS 0.5 | Interactive scheduling
+This marker identifies the Phase 05 release.
+
+Run now
+1. Stop the previous API with Ctrl+C after saving. Keep your old folders and Docker volume.
+2. Extract the ZIP directly into Downloads. The release includes a built frontend.
+3. Use Start.cmd with Docker Desktop or Start-Installed-Postgres.cmd if you already use installed PostgreSQL.
+4. Open http://127.0.0.1:5184 and sign in. Open Planner.
+
+Develop with Git
+Follow GITHUB.md. Clone the included LifeOS.bundle before editing. The ZIP itself has no hidden Git folder.
+A source clone requires Node 24, the .NET 10 SDK and your existing database setup. Build with npm ci and npm run build in web.

@@ -208,6 +208,7 @@ static bool Valid(JsonElement root)
         {
             if (!DateOnly.TryParseExact(day.Name, "yyyy-MM-dd", out _) ||
                 day.Value.GetProperty("note").GetString() is not { Length: <= 5000 } ||
+                (day.Value.TryGetProperty("dayNote", out var note) && note.GetString() is not { Length: <= 2000 }) ||
                 day.Value.GetProperty("mood").GetString() is not ("" or "Rough" or "Low" or "Okay" or "Good" or "Great")) return false;
             foreach (var val in day.Value.GetProperty("values").EnumerateObject())
                 if (!targets.TryGetValue(val.Name, out var max) || val.Value.GetInt32() < 0 || val.Value.GetInt32() > max) return false;
@@ -220,6 +221,8 @@ static bool Valid(JsonElement root)
                     task.GetProperty("kind").GetString() is not ("Focus" or "Wellness" or "Personal") ||
                     task.GetProperty("title").GetString() is not { Length: > 0 and <= 100 }) return false;
                 var time = task.GetProperty("time");
+                if (task.TryGetProperty("fixed", out var pinned) && pinned.GetBoolean() && time.ValueKind == JsonValueKind.Null) return false;
+                if (task.TryGetProperty("flexible", out var flexible)) flexible.GetBoolean();
                 if (time.ValueKind == JsonValueKind.Null) continue;
                 int start = time.GetInt32();
                 if (start < 0 || start > 1440 - duration) return false;

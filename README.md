@@ -1,10 +1,26 @@
-# Life OS • Phase 04
+# Life OS
 
-## Upgrading from Phase 03
+A local personal planner built with React, TypeScript, ASP.NET Core 10 and PostgreSQL. The garden rewards daily habits. The clock connects your schedule to the current time. Task classification runs in the browser.
 
-Use your existing account. The database schema and API are unchanged. Keep earlier folders in Downloads, save your work and stop the old server before starting the new one. The Windows launcher looks beside this project for the previous Docker configuration, first in LifeOS-Phase03 and then in LifeOS-Phase02. If you moved your old folder, copy its .env into LifeOS-Phase04 manually before running. For an installed PostgreSQL setup, keep using the same database.
+## Phase 05 · Interactive scheduling
 
-See PHASE04.txt for quick start. Windows may mark scripts as downloaded. After reviewing the source, unblock just the Start.ps1 in this release if required. The ZIP includes a production web build.
+- **Today** displays a 24-hour clock. Midnight is at the top and noon at the bottom. The marker follows the device clock. Colored arcs represent scheduled blocks. Select the clock to open Planner.
+- **Day** shows one horizontal 24-hour track. Scroll to a time, then drag a task within the day. Positions snap to five minutes. A collision restores the original time. Select a block or the corresponding agenda row for precise keyboard editing. Completed tasks and fixed events stay pinned during dragging.
+- **Week** starts Monday. Use previous and next week, or pick a date to open that day. The top date arrows move one day.
+- **Add task → Scheduling** includes fixed events, tasks with chosen times, and flexible tasks. Fixed events require a start time. Blank times enter the unscheduled list. **Plan my day** prioritizes starred tasks and then focus work. Select **Replan flexible tasks** to include existing flexible work. The preview leaves current, completed and fixed blocks in place. Only **Apply schedule** saves changes. Tasks that do not fit retain their previous times. The scheduling logic is deterministic. It uses the existing local classifier for task categories.
+- **Busy hours** shows booked minutes within each clock hour. Free time is the unbooked portion of a nominal 24-hour day including overnight hours. Done counts the durations of completed scheduled blocks. These totals are planning estimates. Tasks cannot cross midnight. There is no external calendar sync.
+- **Coming up** shows up to four open scheduled items from the selected date onward. **Day notes** holds up to 2,000 characters per date, separately from journal reflections.
+- Use [GITHUB.md](GITHUB.md) for the GitHub setup. This is a local development project. Do not publish personal exports or database files.
+
+## Setup
+
+For a source checkout use Node.js 24, the .NET 10 SDK and PostgreSQL or Docker Desktop. Install and build the web project before running the service. The downloadable release includes a prebuilt frontend.
+
+## Upgrading from Phase 03 or 04
+
+Use your existing account. The existing database schema is supported. New scheduling fields are optional. Keep earlier folders in Downloads, save your work and stop the old server before starting the new one. The Windows launcher looks beside this project for the previous Docker configuration, in LifeOS-Phase04, LifeOS-Phase03 and LifeOS-Phase02 in that order. If you moved your old folder, copy its .env into LifeOS-Phase05 manually before running. For an installed PostgreSQL setup, keep using the same database.
+
+See PHASE05.txt for quick start. Windows may mark scripts as downloaded. After reviewing the source, unblock just the Start.ps1 in this release if required. The ZIP includes a production web build.
 
 ## What the garden tracks
 
@@ -18,7 +34,7 @@ See PHASE04.txt for quick start. Windows may mark scripts as downloaded. After r
 
 ## Upgrading directly from Phase 02
 1. In Phase 02 wait for changes to save. Use Me → Export JSON for an extra backup. Stop the Phase 02 API with Ctrl+C and close old tabs. Keep its project folder and database.
-2. Extract the package so LifeOS-Phase04 and LifeOS-Phase02 sit beside each other. No files in the earlier project need replacing.
+2. Extract the package so LifeOS-Phase05 and LifeOS-Phase02 sit beside each other. No files in the earlier project need replacing.
 3. In PowerShell, from the new folder, review Start.ps1 and run `Unblock-File -LiteralPath .\Start.ps1` if Windows has marked it as downloaded.
 4. Use the same database option as last time. With Docker Desktop running, launch Start.cmd. The launcher copies only the Phase 02 Docker password setting into the new .env when needed. The Compose project name intentionally stays lifeos-phase02 to preserve the database volume. If your older folder was renamed, copy its .env manually before starting. With installed PostgreSQL, use Start-Installed-Postgres.cmd with the same database details as before.
 5. Visit http://127.0.0.1:5184 and select **New here? Create account**. Use a username with 3–32 letters, digits, periods, underscores or hyphens, and a unique password of 12–128 characters.
@@ -50,7 +66,7 @@ Alternatively set the environment variable `ConnectionStrings__LifeOS` to an Npg
 
 ## Develop
 
-Open this folder in VS Code. LifeOS.slnx opens the API project in a .NET IDE. The web source is in web/src. The static output is already included under api/wwwroot.
+Open this folder in VS Code. LifeOS.slnx opens the API project in a .NET IDE. The web source is in web/src. The release ZIP includes api/wwwroot. Git excludes this generated folder.
 
 With Node.js 24 and the API running, open a second terminal in web and run:
 
