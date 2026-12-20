@@ -1,0 +1,514 @@
+.cash {
+  --plus: #15836c;
+  --minus: #b84d65;
+  --income: #49b59c;
+  --expense: #8970d9;
+  overflow-wrap: anywhere;
+  padding-bottom: 40px;
+  font-variant-numeric: tabular-nums;
+}
+.dark .cash {
+  --plus: #74deba;
+  --minus: #ff95ae;
+}
+.cash h3 {
+  margin: 0;
+  font: normal 24px Georgia;
+  letter-spacing: -0.5px;
+}
+.cash small,
+.cashDialog small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.cash p,
+.cashDialog p {
+  color: var(--muted);
+  line-height: 1.6;
+  font-size: 14px;
+}
+.cashTop,
+.cashTabs,
+.cashStart,
+.cashLegend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.cashTop {
+  margin-top: 12px;
+}
+.cashTop > .inline,
+.cashTop > h3 {
+  margin-right: auto;
+  flex-wrap: wrap;
+}
+.cashTop > .inline button {
+  font-size: 22px;
+  padding: 5px 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+.cashTop .inline b {
+  min-width: 135px;
+  text-align: center;
+}
+.cashTop select {
+  width: auto;
+  margin: 0;
+  background: var(--card);
+  padding: 10px;
+}
+.cashTabs {
+  border-bottom: 1px solid var(--line);
+  margin: 14px 0 18px;
+  gap: 5px;
+}
+.cashTabs button {
+  border-radius: 8px 8px 0 0;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  padding: 12px 17px;
+}
+.cashTabs button[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--soft);
+}
+.cashStart,
+.cashAlert {
+  border-radius: 16px;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: var(--soft);
+  margin-bottom: 16px;
+  line-height: 1.6;
+}
+.cashAlert,
+.cashDialog [role="alert"] {
+  background: #fff0de;
+  color: #893f23;
+}
+.cashHero,
+.cashGrid {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+}
+.cashHero {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+}
+.cashBalance {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 32px;
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  color: #fff;
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse at 97% 3%, #ac82c8, transparent 50%),
+    linear-gradient(130deg, #392e72, #7460c9);
+  box-shadow: 0 6px 20px #5e499018;
+}
+.cashBalance svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.cash .cashBalance small {
+  color: #f1eaff;
+  letter-spacing: 0.13em;
+  font-weight: 650;
+}
+.cashBalance h2 {
+  font: normal clamp(27px, 3.1vw, 44px) / 1.15 Georgia;
+  letter-spacing: -1.4px;
+  margin: 15px 0 25px;
+}
+.cashBalance span {
+  font-size: 13px;
+}
+.cashTotals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-radius: 24px;
+  overflow: hidden;
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.cashTotals > div {
+  padding: 22px;
+  background: var(--card);
+}
+.cashTotals b,
+.cashStat {
+  display: block;
+  margin-top: 6px;
+  font-size: clamp(16px, 1.5vw, 23px);
+  letter-spacing: -0.5px;
+}
+.cash .positive {
+  color: var(--plus);
+}
+.cash .out {
+  color: var(--minus);
+}
+.cash .cashStat {
+  margin: 16px 0 3px;
+  font-weight: 650;
+}
+.cash article {
+  margin: 20px 0 0;
+  min-width: 0;
+}
+.cash .row {
+  flex-wrap: wrap;
+}
+.cashRow {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 14px 0;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  min-width: 0;
+  border-radius: 0;
+}
+.cashRow > span {
+  flex: 1;
+  min-width: 0;
+}
+.cashRow > b {
+  max-width: 49%;
+  text-align: right;
+}
+.cashRow:last-child {
+  border: 0;
+}
+.cashRow i,
+.cashLegend i,
+.cashDays i {
+  display: block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--income);
+}
+.cashLegend {
+  margin: 14px 0 8px;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.cashLegend i + i,
+.cashDays i.exp {
+  background: var(--expense);
+  margin-left: 6px;
+}
+.cashChart {
+  display: flex;
+  height: 194px;
+  gap: 6px;
+  margin-top: 16px;
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--line) 0 1px,
+    transparent 1px 40px
+  );
+}
+.cashChart button {
+  position: relative;
+  flex: 1;
+  flex-direction: column;
+  justify-content: end;
+  padding: 0;
+  min-width: 0;
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--muted);
+}
+.cashChart button > div {
+  display: flex;
+  gap: 4px;
+  align-items: end;
+  justify-content: center;
+  width: 100%;
+  height: 160px;
+}
+.cashChart i {
+  width: 25%;
+  max-width: 24px;
+  background: var(--income);
+  border-radius: 6px 6px 1px 1px;
+  min-height: 3px;
+  transition: height 0.4s;
+}
+.cashChart i + i {
+  background: var(--expense);
+}
+.cashTooltip {
+  display: none;
+  position: absolute;
+  bottom: 46%;
+  background: var(--ink);
+  color: var(--card);
+  padding: 12px;
+  border-radius: 10px;
+  line-height: 1.7;
+  z-index: 1;
+  min-width: 145px;
+  pointer-events: none;
+}
+.cashChart button:first-child .cashTooltip {
+  left: 0;
+}
+.cashChart button:last-child .cashTooltip {
+  right: 0;
+}
+.cashChart button:is(:hover, :focus-visible) .cashTooltip {
+  display: block;
+}
+.cashMeter {
+  height: 9px;
+  border-radius: 10px;
+  background: var(--line);
+  overflow: hidden;
+  margin: 16px 0 5px;
+}
+.cashMeter i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #8c74df, #48baa0);
+  border-radius: inherit;
+  animation: cashFill 0.65s ease-out;
+  transform-origin: left;
+  transition: width 0.6s;
+}
+.cashMeter .over {
+  background: #dc647c;
+}
+@keyframes cashFill {
+  from {
+    transform: scaleX(0);
+  }
+}
+.cashMix {
+  display: grid;
+  grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  margin-top: 18px;
+}
+.cashRing {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  max-width: 170px;
+  width: 100%;
+  margin: auto;
+}
+.cashRing span {
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font: 26px Georgia;
+  background: var(--card);
+  width: 74%;
+  height: 74%;
+  border-radius: 50%;
+}
+.cashMix .cashRow {
+  padding: 9px 0;
+  gap: 6px;
+}
+.cash .cashInsight {
+  background: radial-gradient(ellipse at top right, var(--soft), var(--card));
+}
+.cashInsight h3 {
+  color: var(--accent);
+}
+.cashGoal {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 17px 0;
+}
+.cashPair,
+.cashFilters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.cashFilters {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 12px 0;
+}
+.cashDays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  text-align: center;
+}
+.cashDays button {
+  display: block;
+  text-align: left;
+  background: var(--bg);
+  min-height: 88px;
+  padding: 11px;
+}
+.cashDays button[aria-pressed="true"] {
+  background: var(--soft);
+  outline: 2px solid var(--accent);
+}
+.cashDays button > div {
+  display: flex;
+  gap: 3px;
+  height: 10px;
+  margin: 7px 0;
+}
+.cashDays i.exp {
+  margin: 0;
+}
+.cashDays i.pending {
+  background: #e68b38;
+}
+.cashDialog {
+  max-height: 92dvh;
+}
+.cashDialog .row {
+  margin-top: 14px;
+}
+.cashDialog input,
+.cashDialog select {
+  min-width: 0;
+}
+@media (max-width: 1160px) {
+  header .shell nav button {
+    padding: 8px 6px;
+    font-size: 13px;
+    gap: 4px;
+  }
+}
+@media (max-width: 1040px) {
+  header .shell {
+    flex-wrap: wrap;
+    padding: 10px 0;
+  }
+  header .shell nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    gap: 0;
+  }
+}
+@media (max-width: 860px) {
+  .cashGrid,
+  .cashHero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .cashHero {
+    gap: 14px;
+  }
+  .cashDays button small {
+    display: none;
+  }
+  .cashDays button {
+    padding: 6px;
+    min-height: 55px;
+  }
+  .cashTop > small {
+    width: 100%;
+  }
+  .cashTotals > div {
+    padding: 16px;
+  }
+}
+@media (max-width: 590px) {
+  header .shell nav button {
+    flex-direction: column;
+    padding: 7px 2px;
+    font-size: 11px;
+  }
+  .cashTabs {
+    gap: 0;
+  }
+  .cashTabs button {
+    font-size: 12px;
+    padding: 10px 5px;
+  }
+  .cashFilters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cashDays {
+    gap: 3px;
+  }
+  .cashDays i {
+    width: 6px;
+    height: 6px;
+  }
+  .cashDays button {
+    padding: 3px;
+  }
+  .cash .cashTop > .inline {
+    gap: 4px;
+  }
+  .cashTop .inline b {
+    min-width: 108px;
+    font-size: 13px;
+  }
+  .cashBalance {
+    padding: 22px;
+  }
+  .cashTop select {
+    padding: 7px;
+  }
+  .cashMix {
+    gap: 9px;
+  }
+  .cashRow {
+    font-size: 13px;
+  }
+  .cashDialog {
+    padding: 17px;
+  }
+  .cash h3 {
+    font-size: 21px;
+  }
+  .cashRing small {
+    font-size: 10px;
+  }
+  .cashChart .cashTooltip {
+    min-width: 108px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cash * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+main:has(.cash) > h1 {
+  margin-top: 28px;
+}
+.cash .cashTabs button {
+  transition:
+    background-color 0.16s,
+    color 0.16s;
+}
+.cashChart i[hidden] {
+  visibility: hidden;
+}

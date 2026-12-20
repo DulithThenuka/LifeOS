@@ -114,3 +114,307 @@ assert.equal(flex.time, 660);
 console.log(
   "Passed clock, week rollover, hour buckets, collisions, free time and rescheduling checks",
 );
+
+import { answer, facts } from "./src/coach.ts";
+{
+  const db = initial();
+  const date = "2026-12-20";
+  const now = new Date(date + "T08:04:00");
+  const ask = (q) => answer(db, date, q, now);
+  const day = (db.days[date] = empty());
+  day.note = day.dayNote = "PRIVATE";
+  const [study] = ask("Add urgent study notes at 9 am for 45 minutes").changes;
+  assert.equal(study.time, 540);
+  assert.equal(study.title, "study notes");
+  assert.equal(study.kind, "Focus");
+  assert.equal(study.star, true);
+  assert.equal(study.min, 45);
+  assert.equal(day.tasks.length, 0);
+  day.tasks.push({ ...study, fixed: true });
+  assert.equal(ask("Add walk at 9:20 am").changes[0].time, 585);
+  assert.equal(ask("Add walk at 12 pm").changes[0].time, 720);
+  assert.equal(ask("Add walk at 12 am").changes[0].time, 0);
+  for (const q of [
+    "Add walk at 25:00",
+    "Add walk at 23:50",
+    "Add walk tomorrow",
+    "Add study for 0 minutes",
+    "Add walk at 12:60",
+  ]) {
+    assert.equal(ask(q).changes, undefined);
+  }
+  day.tasks.push(
+    { ...study, id: 23, title: "Write", time: null, min: 90, star: false },
+    { ...study, id: 24, title: "Call", time: null, min: 20 },
+    { ...study, id: 25, title: "Done", time: null, done: true },
+  );
+  const plan = ask("Plan my day").changes;
+  assert.deepEqual(
+    plan.map((t) => [t.id, t.time]),
+    [
+      [24, 485],
+      [23, 585],
+    ],
+  );
+  assert.equal(day.tasks[1].time, null);
+  assert.match(ask("Morning briefing").text, /Call/);
+  assert.match(ask("Evening recap").text, /1 of 4/);
+  assert.match(ask("Insights").text, /45 planned focus/);
+  day.values[0] = 8;
+  assert.match(ask("Habits").text, /Reading/);
+  assert.ok(!facts(db, date, now).includes("PRIVATE"));
+  assert.equal(
+    answer(db, date, "Plan my day", new Date(date + "T22:05")).changes,
+    undefined,
+  );
+  console.log(
+    "Passed assistant drafts, scheduling, briefings, habit insights and context privacy",
+  );
+}
+
+import { angle, rotate, optimize } from "./src/optimizer.ts";
+{
+  assert.equal(angle(1, 0), 360);
+  assert.equal(rotate(710, 715, -715), 720);
+  assert.equal(rotate(10, 15, -5), 1430);
+  assert.equal(rotate(480, 488, 501), 495);
+  const db = initial(),
+    day = empty(),
+    date = "2026-12-20",
+    now = new Date(date + "T08:14:30");
+  db.days[date] = day;
+  const focus = { id: 1, title: "Focus", kind: "Focus", min: 45, time: null };
+  day.tasks.push(
+    focus,
+    { ...focus, id: 2, time: 540, fixed: true },
+    { ...focus, id: 3, time: 660, done: true },
+    { ...focus, id: 4, time: 480, flexible: true },
+  );
+  assert.equal(optimize(db, date, now).tasks[0].time, 600);
+  for (let i = 10; i < 20; i++)
+    db.days["2026-12-" + i] = {
+      ...empty(),
+      tasks: [{ ...focus, time: 900, done: true }],
+    };
+  const plan = optimize(db, date, now);
+  assert.equal(plan.samples, 10);
+  assert.equal(plan.tasks[0].time, 900);
+  assert.deepEqual(plan.tasks.slice(1), day.tasks.slice(1));
+  assert.equal(focus.time, null);
+  day.tasks.push(
+    { ...focus, id: 5, time: 900, fixed: true },
+    { ...focus, id: 6, time: null, star: true },
+  );
+  const next = optimize(db, date, now);
+  for (const t of next.tasks)
+    assert.ok(!conflict(next.tasks, t.id, t.time, t.min));
+  assert.equal(next.tasks[5].time, 525 + 60); // first 45-minute gap after the morning blocks
+  assert.equal(optimize(db, date, new Date(date + "T21:59")).missed, 2);
+  assert.equal(
+    optimize(db, date, new Date("2026-12-21T08:00")).changes.length,
+    0,
+  );
+  console.log(
+    "Passed clock rotation, completion history, pinned blocks, priorities and no-fit cases",
+  );
+}
+
+import {
+  context,
+  divide,
+  localReply,
+  remember,
+  week,
+  weeklyPlan,
+} from "./src/copilotLogic.ts";
+{
+  const db = initial(),
+    date = "2026-12-21",
+    now = new Date(date + "T08:01");
+  const first = {
+    id: 1,
+    title: "Write report",
+    kind: "Focus",
+    min: 71,
+    time: null,
+  };
+  const fixed = { ...first, id: 2, title: "Meeting", time: 600, fixed: true };
+  db.days[date] = {
+    ...empty(),
+    note: "PRIVATE",
+    dayNote: "HIDDEN",
+    tasks: [first, fixed],
+  };
+  db.days["2026-12-22"] = {
+    ...empty(),
+    tasks: [
+      { ...first, id: 3 },
+      { ...fixed, done: true },
+    ],
+  };
+  const stats = week(db, date, false);
+  assert.equal(stats.total, 4);
+  assert.equal(stats.done, 1);
+  assert.equal(stats.open, 2);
+  const plan = weeklyPlan(db, date, false, now);
+  assert.equal(plan.lines.length, 2);
+  assert.equal(first.time, null);
+  assert.equal(plan.days[date].tasks[1].time, 600);
+  db.days = plan.days;
+  const split = divide(db, date, 1, false).days[date].tasks;
+  assert.equal(split.length, 4);
+  assert.equal(split[2].time + split[2].min, split[0].time + 71);
+  for (const t of split) assert.ok(!conflict(split, t.id, t.time, t.min));
+  assert.throws(() => divide(db, date, 2, false));
+  assert.match(localReply(db, date, "සති වාර්තාව", true).text, /අවසන් කළ/);
+  for (let i = 0; i < 42; i++)
+    db.conversation = remember(db.conversation ?? [], {
+      q: "Q" + i,
+      a: "A" + i,
+      date,
+      source: i === 41 ? "Local" : "Groq",
+    });
+  assert.equal(db.conversation.length, 40);
+  const payload = context(db, date);
+  assert.ok(!/PRIVATE|HIDDEN|Q41/.test(JSON.stringify(payload)));
+  assert.ok(payload.history.includes("Q40"));
+  console.log(
+    "Passed Copilot weekly totals, previews, time preservation, history limits and context privacy",
+  );
+}
+{
+  const result = localReply(
+    initial(),
+    "2026-12-21",
+    "එක් කරන්න පාඩම් කිරීම 16:00 මිනිත්තු 30",
+    true,
+  );
+  assert.equal(result.proposal.days["2026-12-21"].tasks[0].time, 960);
+}
+
+import {
+  parseMoney,
+  dueOn,
+  blankLedger,
+  summaryFor,
+  reportCSV,
+  forecast,
+  monthOffset,
+} from "./src/ledger.ts";
+{
+  assert.equal(parseMoney("101.09"), 10109);
+  assert.equal(parseMoney("-0.12", "signed"), -12);
+  for (const value of [
+    "0",
+    "1.201",
+    "NaN",
+    "-10",
+    "1e9",
+    "1000000001",
+    "",
+    "0.00",
+  ])
+    assert.throws(() => parseMoney(value));
+  const b = {
+    id: "bill",
+    name: "Phone",
+    wallet: "a",
+    amount: 900,
+    start: "2024-01-31",
+  };
+  assert.equal(dueOn(b, "2024-02"), "2024-02-29");
+  assert.equal(dueOn(b, "2024-03"), "2024-03-31");
+  assert.equal(dueOn(b, "2025-02"), "2025-02-28");
+  assert.equal(dueOn({ ...b, until: "2024-02-28" }, "2024-02"), null);
+  assert.equal(monthOffset("2026-01", -1), "2025-12");
+  const db = blankLedger();
+  db.wallets = [
+    { id: "a", name: "Cash", currency: "LKR", opening: 500 },
+    { id: "b", name: "Foreign", currency: "USD", opening: 3200 },
+  ];
+  db.bills = [b];
+  const item = {
+    wallet: "a",
+    date: "2026-02-10",
+    kind: "Expense",
+    category: "Food",
+    name: "=unsafe",
+    amount: 1000,
+  };
+  db.entries = [
+    item,
+    { ...item, wallet: "b", amount: 100 },
+    { ...item, kind: "Income", amount: 2000 },
+  ];
+  assert.equal(summaryFor(db, "USD", "2026-02").total, 3100);
+  const feb = summaryFor(db, "LKR", "2026-02");
+  assert.deepEqual([feb.total, feb.net, feb.pending], [1500, 1000, 900]);
+  db.entries.push({ ...item, date: "2026-02-28", amount: 900, bill: "bill" });
+  assert.equal(summaryFor(db, "LKR", "2026-02").pending, 0);
+  assert.equal(summaryFor(db, "LKR", "2026-03").pending, 900);
+  assert.ok(reportCSV(db, "2026-02", "LKR").includes("'=unsafe"));
+  assert.equal(forecast(db.entries, "2026-02-02"), null);
+  const samples = ["2025-11", "2025-12", "2026-01"].flatMap((m) => [
+    { ...item, date: m + "-01" },
+    { ...item, date: m + "-19", amount: 500 },
+  ]);
+  assert.equal(
+    forecast([...samples, item, { ...item, date: "2026-02-20" }], "2026-02-10")
+      .estimate,
+    1500,
+  );
+  console.log(
+    "Passed money precision, currencies, month-end recurrence, CSV handling and spending forecasts",
+  );
+}
+
+import {
+  average,
+  lengthOfSleep,
+  fresh as freshLog,
+  progress,
+  changeHabit,
+  rowsFor,
+  weeklyCSV,
+  recommend,
+} from "./src/wellbeing.ts";
+{
+  const db = initial(),
+    date = "2026-12-20",
+    d = empty();
+  db.days[date] = d;
+  assert.equal(lengthOfSleep({ bed: 1350, wake: 375 }), 465);
+  assert.equal(lengthOfSleep({ bed: 100, wake: 400 }), 300);
+  assert.equal(average([undefined, 4, 2]), 3);
+  assert.equal(average([]), undefined);
+  Object.assign(d, changeHabit(d, 2, 30, 10));
+  const log = freshLog();
+  log.workouts = [{ id: "walk", name: "Walk", minutes: 40, effort: "Light" }];
+  log.sessions = [{ id: "sit", name: "Quiet", minutes: 10 }];
+  log.meals = [
+    { name: "Private meal", id: "one", kind: "Lunch", kcal: 324, protein: 7 },
+  ];
+  log.body = { weight: 62.25 };
+  Object.assign(d, progress(d, log, db));
+  assert.equal(d.values[2], 30);
+  assert.equal(growth(db, date).xp, 50);
+  assert.equal(rowsFor(db, date)[6].movement, 50);
+  Object.assign(d, progress(d, d.wellbeing, db));
+  assert.equal(growth(db, date).xp, 50);
+  Object.assign(d, progress(d, { ...d.wellbeing, workouts: [] }, db));
+  assert.equal(d.values[2], 10);
+  assert.equal(growth(db, date).xp, 25);
+  Object.assign(d, changeHabit(d, 2, 30, 10));
+  assert.equal(d.values[2], 20);
+  Object.assign(d, progress(d, { ...d.wellbeing, sessions: [] }, db));
+  assert.equal(growth(db, date).xp, 0);
+  assert.ok(!JSON.stringify(context(db, date)).includes("Private meal"));
+  assert.ok(!JSON.stringify(context(db, date)).includes("62.25"));
+  assert.ok(weeklyCSV(db, date).includes("324,7"));
+  for (const n of [17, 18, 19])
+    db.days["2026-12-" + n] = { ...empty(), values: { 0: 8 } };
+  assert.match(recommend(db, date), /Water reached its goal on 3 of 3/);
+  console.log(
+    "Passed overnight sleep, missing readings, workout and XP reversal, weekly data, local model and prompt isolation",
+  );
+}

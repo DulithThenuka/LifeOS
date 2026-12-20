@@ -18,6 +18,7 @@ export type Habit = {
   unit: string;
 };
 export type Day = {
+  wellbeing?: import("./wellbeing").WellnessLog;
   tasks: Task[];
   values: Record<number, number>;
   mood: string;
@@ -25,6 +26,12 @@ export type Day = {
   dayNote?: string;
 };
 export type Workspace = {
+  conversation?: {
+    q: string;
+    a: string;
+    date: string;
+    source: "Groq" | "Local";
+  }[];
   version: 2;
   name: string;
   dark: boolean;

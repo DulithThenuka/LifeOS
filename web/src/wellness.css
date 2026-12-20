@@ -1,0 +1,487 @@
+.wellHub {
+  --sky: #e4f4fc;
+  --leaf: #e0f5ec;
+  --glow: #fff1df;
+  --night: #eee8ff;
+  --plum: #795bd4;
+  --mint: #279575;
+  --blue: #409cce;
+  overflow-wrap: anywhere;
+  margin-bottom: 40px;
+}
+.dark .wellHub {
+  --sky: #243a50;
+  --leaf: #203c39;
+  --glow: #483142;
+  --night: #372e54;
+  --plum: #ae92ff;
+  --mint: #65ceae;
+  --blue: #68c2f2;
+}
+.wellTabs,
+.wellWeek,
+.wellNotice {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 16px 0 20px;
+}
+.wellTabs {
+  border-bottom: 1px solid var(--line);
+}
+.wellTabs button {
+  border-radius: 12px 12px 0 0;
+  border-bottom: 2px solid transparent;
+  padding: 12px 18px;
+  color: var(--muted);
+}
+.wellTabs button[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--soft);
+}
+.wellTabs small {
+  margin-left: auto;
+}
+.wellNotice {
+  background: var(--soft);
+  border-radius: 16px;
+  line-height: 1.6;
+  padding: 14px 20px;
+}
+.wellHero {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  position: relative;
+  align-items: center;
+  overflow: hidden;
+  padding: 26px 5%;
+  border-radius: 26px;
+  background:
+    radial-gradient(ellipse at 72% 10%, var(--glow), transparent 50%),
+    linear-gradient(120deg, var(--night), var(--sky));
+}
+.wellHero .stillness {
+  width: min(100%, 380px);
+  justify-self: center;
+  color: var(--accent);
+}
+.wellIntro > small {
+  color: var(--accent);
+  font-weight: 650;
+  letter-spacing: 0.15em;
+}
+.wellHero h2 {
+  font: clamp(29px, 3.2vw, 46px) / 1.2 Georgia;
+  margin: 9px 0;
+  letter-spacing: -1px;
+}
+.wellHub p,
+.wellEdit p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.wellHub small {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.wellHub h3 {
+  font: 24px Georgia;
+  margin: 0;
+  letter-spacing: -0.6px;
+}
+.wellHub .row {
+  flex-wrap: wrap;
+}
+.wellRings {
+  display: flex;
+  gap: clamp(12px, 2vw, 34px);
+}
+.wellRings button {
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 0 1 112px;
+  min-width: 0;
+  font-size: 14px;
+}
+.wellRings button > div {
+  width: 100%;
+  max-width: 102px;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.wellRings svg {
+  width: 100%;
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+.wellRings circle {
+  fill: none;
+  stroke: var(--card);
+  stroke-width: 9;
+}
+.wellRings .wellArc {
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.65s;
+  animation: wellGrow 0.7s ease-out;
+}
+.wellRings .arc0 {
+  stroke: var(--blue);
+}
+.wellRings .arc2 {
+  stroke: var(--mint);
+}
+.wellRings .arc3 {
+  stroke: var(--plum);
+}
+.wellRings b {
+  font: clamp(22px, 2vw, 32px) Georgia;
+  position: absolute;
+}
+.wellSpark {
+  transform-origin: 180px 152px;
+  animation: wellPulse 4s ease-in-out infinite alternate;
+}
+@keyframes wellGrow {
+  from {
+    stroke-dashoffset: 100;
+  }
+}
+@keyframes wellPulse {
+  to {
+    opacity: 0.55;
+    transform: scale(0.89);
+  }
+}
+.wellCards,
+.wellColumns,
+.wellPair {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.wellCards {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 18px;
+}
+.wellHub article,
+.wellSummary {
+  margin-top: 18px;
+  min-width: 0;
+}
+.wellCards article,
+.wellSummary {
+  margin: 0;
+}
+.wellHub .wellSleep {
+  background: linear-gradient(140deg, var(--card), var(--night));
+}
+.wellNumber {
+  font: 40px Georgia;
+  margin: 18px 0 6px;
+}
+.wellLink {
+  color: var(--accent);
+  padding: 12px 0 0;
+}
+.wellScale {
+  display: flex;
+  gap: 4px;
+  margin: 12px 0;
+}
+.wellScale button {
+  min-width: 0;
+  flex: 1;
+  background: var(--bg);
+  padding: 10px 3px;
+  font-size: 13px;
+}
+.wellScale button[aria-pressed="true"] {
+  background: #6952b9;
+  color: white;
+}
+.wellBody {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+  margin-top: 14px;
+}
+.wellBody button,
+.wellSummary {
+  background: var(--bg);
+  align-items: start;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+  padding: 10px 14px;
+}
+.wellSummary {
+  padding: 18px 24px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 17px;
+}
+.wellSummary b {
+  font: 23px Georgia;
+}
+.wellLine {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  padding: 13px 0;
+  border-radius: 0;
+  border-top: 1px solid var(--line);
+  text-align: left;
+}
+.wellLine small {
+  flex-shrink: 0;
+}
+.wellLine span small {
+  display: block;
+}
+.wellHub .wellTip {
+  background: linear-gradient(125deg, var(--leaf), var(--card));
+}
+.wellHub .wellTip h3 {
+  color: var(--ink);
+}
+.wellHub .wellTrend select {
+  width: auto;
+  margin: 0;
+}
+.wellBars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 5px;
+  margin: 16px 0;
+}
+.wellBars button {
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  min-width: 0;
+  background: var(--bg);
+  color: var(--muted);
+  padding: 12px 3px;
+  gap: 8px;
+}
+.wellBars i {
+  height: 100px;
+  display: flex;
+  align-items: end;
+  background: var(--line);
+  width: 24%;
+  min-width: 10px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.wellBars span {
+  width: 100%;
+  border-radius: 12px;
+  background: linear-gradient(var(--plum), var(--blue));
+  transition: height 0.45s;
+}
+.wellBars button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--accent);
+  background: var(--soft);
+}
+.wellTable > div {
+  overflow: auto;
+}
+.wellTable table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.wellTable td,
+.wellTable th {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.wellTable button {
+  color: var(--accent);
+  padding: 4px;
+}
+.wellHub .waterbox {
+  background: linear-gradient(145deg, var(--card), var(--sky));
+  color: var(--ink);
+  --muted: #50677a;
+}
+.wellHub .breathbox {
+  background: linear-gradient(145deg, var(--sky), var(--night));
+  color: var(--ink);
+}
+.wellHub .orb b {
+  max-width: 140px;
+  font-size: 18px;
+  text-align: center;
+  color: #29263e;
+  line-height: 1.1;
+}
+.wellEdit {
+  max-height: 92dvh;
+}
+.wellEdit .row:last-child {
+  margin-top: 22px;
+}
+.wellEdit input {
+  min-width: 0;
+}
+.wellEdit [role="alert"] {
+  color: var(--accent);
+}
+@media (max-width: 1300px) {
+  header .shell nav button {
+    padding: 10px 7px;
+    gap: 4px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 1170px) {
+  header .shell {
+    flex-wrap: wrap;
+    padding: 10px 0;
+  }
+  header .shell nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    gap: 0;
+  }
+}
+@media (max-width: 1020px) {
+  .wellCards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wellHero {
+    padding: 24px;
+  }
+  .wellCards article:last-child {
+    grid-column: 1/-1;
+  }
+  .wellBody {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  header .shell nav button {
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px 2px;
+    font-size: 11px;
+  }
+  .wellColumns,
+  .wellCards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .wellCards {
+    gap: 12px;
+  }
+  .wellBody {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wellHero {
+    display: block;
+    padding: 22px 16px;
+  }
+  .wellIntro {
+    position: relative;
+    z-index: 1;
+  }
+  .wellHero .stillness {
+    position: absolute;
+    right: 3px;
+    top: 6px;
+    width: 30%;
+    max-width: 158px;
+  }
+  .wellHero h2 {
+    width: 66%;
+    font-size: 27px;
+  }
+  .wellIntro p {
+    max-width: 68%;
+    font-size: 13px;
+  }
+  .wellRings {
+    justify-content: space-evenly;
+    gap: 6px;
+  }
+  .wellRings button {
+    font-size: 12px;
+  }
+  .wellTabs {
+    gap: 3px;
+  }
+  .wellTabs button,
+  .wellWeek button {
+    padding: 9px 6px;
+    font-size: 12px;
+  }
+  .wellTabs small {
+    margin: 6px;
+  }
+  .wellBars small {
+    font-size: 10px;
+  }
+  .wellBars button {
+    font-size: 11px;
+  }
+  .wellBars {
+    gap: 3px;
+  }
+  .wellBars i {
+    height: 70px;
+  }
+  .wellEdit {
+    padding: 16px;
+  }
+  .wellPair {
+    gap: 7px;
+  }
+  .wellHub .durations button {
+    padding: 7px;
+  }
+  .wellWeek {
+    justify-content: center;
+  }
+  .wellWeek .primary {
+    order: 3;
+  }
+}
+@media (max-width: 480px) {
+  header .shell nav {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  header .shell nav button {
+    font-size: 10px;
+    padding: 6px 0;
+    letter-spacing: -0.3px;
+  }
+  header .shell nav button svg {
+    width: 16px;
+  }
+  .wellHero h2 {
+    font-size: 24px;
+  }
+  .wellRings small {
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wellHub * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

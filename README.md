@@ -2,6 +2,120 @@
 
 A local personal planner built with React, TypeScript, ASP.NET Core 10 and PostgreSQL. The garden rewards daily habits. The clock connects your schedule to the current time. Task classification runs in the browser.
 
+## Phase 08 · Health, wellness and lifestyle
+
+Start with a clean, committed Phase 07 (0.7.0) checkout. Stop the old API and run `./Start.ps1 -Rebuild` from the project root, adding `-UseInstalledPostgres` if that is your existing setup. The API stores validated wellness entries inside the signed-in account's versioned daily workspace. No PostgreSQL schema change is required. Close older Life OS tabs before using this build.
+
+### Daily check-in
+
+- Select **Wellness → Daily**. Use the date arrows to add or correct past entries. The three animated rings open their weekly charts. The XP total covers all habits, including reading.
+- Log the night on the date you woke up. Sleep duration is the local clock interval from bedtime to wake time, including midnight rollover. It does not measure awakenings or sleep stages. Enter a self-reported quality rating from 1 to 5.
+- Log weight in kilograms and waist, chest or hip measurements in centimeters. Select a measurement to open its chart. Mood is shared with the journal. Select a stress rating from 1 to 5 or tap the selected value to clear it.
+- Add a meal and optionally enter whole kcal and grams of protein. Daily totals sum the supplied values only. No automatic nutrient estimation is performed. Select any logged meal, workout or practice to edit or delete it.
+- Water uses the same glass count as Today. Workouts and mindfulness sessions add minutes to their corresponding garden habits. Garden progress stops at the target while this workspace shows the full minutes. The garden awards 25 XP per completed habit per day. Only record each activity once. To replace an earlier manual entry, remove those manual minutes before adding a detailed workout. Deleting the workout restores the remaining manual minutes.
+
+### Mind studio and reports
+
+**Mind studio** provides visual prompts for breathing and meditation. Choose 1, 3, 5 or 10 minutes. Timers support pause, resume and reset. Select **Log completed session** once after finishing. Changing day, leaving the studio or reloading resets an unfinished timer.
+
+**Weekly report** covers Monday to Sunday. Select a metric and a date to inspect the trend, or use the arrows to move between weeks. Averages for sleep, stress, nutrition and body measurements omit missing readings. Workout and practice minutes include manual garden progress. The CSV includes daily numbers and mood, excluding names of meals and workouts.
+
+The local nearest-neighbor model ranks incomplete habits using up to five similar days from the previous 60 logged days. It compares progress on the other habits and favors matching weekdays. With fewer than three examples, suggestions use current progress. This feature offers habit prompts only. It does not diagnose conditions, recommend treatments or set medical targets.
+
+### Privacy and verification
+
+The existing planner JSON backup now contains wellness data. Keep that file and weekly CSV exports private. Database administrators can read the workspace. The app does not separately encrypt wellness records. The suggestion model runs in the browser without a provider key. Existing opt-in cloud chat can still share habit progress or any details you type. It does not automatically include the dedicated wellness log.
+
+Run `npm test --prefix web`, `npm run build --prefix web` and `dotnet build LifeOS.slnx -c Release`. For optional end-to-end checks run `python tests/wellness.py` with Python Playwright and Chromium against a disposable local database and API on port 5184. The test creates accounts with synthetic data and checks weekly downloads, account isolation, XP restoration and responsive views.
+
+## Phase 07 · Personal finance
+
+Start with Phase 06.2 committed. Stop the previous server, then run `./Start.ps1 -Rebuild` from the project root in PowerShell. Keep the same database option (add `-UseInstalledPostgres` if appropriate). The API creates the separate `lifeos_finance` table on startup. Your database role needs permission to create that table. There is no data reset.
+
+### First month
+
+1. Open **Finance → Add account**. Choose a nickname, opening balance and currency. Record cash, bank and digital accounts manually. Never enter bank credentials, card numbers or PINs.
+2. Choose **+ Transaction** to add income or an expense. Select a row in **Activity** to edit or delete it. Account balance includes the opening balance and all recorded transactions, including any future-dated entries. The other overview figures refer to the selected month and currency. Opening balances are excluded from income.
+3. Set a monthly spending limit. The dashboard flags approximately 80% usage, actual overspending, unpaid bills that would exceed the limit and projected overspending. Alerts appear in the Finance page only. Click a monthly bar to change month or a category to filter activity.
+4. In **Goals & bills**, add savings targets and update saved amounts manually. Goals track progress without moving money. Add a subscription with its first payment date and optional end date. Short months use their last day. **Mark paid** posts one expense for that due date. Deleting the expense reopens the bill. Deleting a subscription keeps recorded payments. Schedule edits affect unpaid occurrences including earlier months. There is no automatic debit or bank connection.
+5. Select days in **Calendar** to inspect or record entries. In **Report**, download a monthly CSV or the separate all-currency JSON export. Finance data is excluded from the planner backup and assistant context. Keep export files private. This release provides export only.
+
+### Calculation and storage
+
+Amounts use integer minor units, with up to two decimal places. The supported currencies are LKR, USD, EUR, GBP, INR, AUD, CAD and SGD. Currency views stay separate. There is no currency conversion. Use one spending limit per month per currency.
+
+The local forecast compares month-to-date expenses with the same point in each of the preceding 12 months. With at least three months of expenses it estimates remaining spending from the three closest months. With less history, a daily-pace estimate appears from day five when spending is recorded. Forecasts are estimates based on your entries. Incomplete history, irregular purchases and future entries can distort comparisons. No cloud AI key is needed.
+
+The authenticated API reads and writes only the signed-in account's ledger. The database stores JSONB, with revision checks for concurrent edits. Reload before retrying a stale save. The ledger is not encrypted separately from the database. Administrators with database access can read it. The local edition supports up to 100 accounts, 15,000 transactions, 500 subscriptions, 200 goals and 1,500 budgets per user, subject to the request size limit.
+
+### Verification
+
+Run `npm test --prefix web`, `npm run build --prefix web` and `dotnet build LifeOS.slnx -c Release`. The existing CI workflow includes these checks. To run optional browser checks, start the app with a disposable database and Chromium installed through Python Playwright. Run `python tests/finance.py`. It creates two temporary test users and checks isolation, reports, balances, subscriptions and stale writes.
+
+## Phase 06.2 · Life Copilot
+
+Start from a committed Phase 06.1 checkout. Stop any old server and run `./Start.ps1 -Rebuild` in PowerShell. Keep your usual database option. The first launch automatically adds the nullable `protected_groq_key` column to `lifeos_accounts`. The database role must be able to alter that table.
+
+- **Copilot** opens the persistent workspace. The small **Ask Life OS** dialog is still available for temporary chats. The new workspace keeps the last 40 exchanges in the account's PostgreSQL workspace. Clear them in Copilot settings. JSON exports contain these exchanges. Do not enter secrets in chat.
+- **Weekly report** uses the Monday–Sunday week containing the selected date. Completed focus minutes use estimated durations. **Coach me** and the weekly chart suggest next steps. Recommendations appear within the app. There are no background notifications.
+- **Plan my week** applies the 60-day scheduling model to each remaining day in that week. It proposes times for unscheduled or flexible work on the original day. Review before applying. Fixed and completed tasks stay put.
+- **Break down a task** uses local templates for study, software work, writing, wellness and other tasks. Choose an unfinished task of three minutes or more that is not fixed. Applying replaces it with three steps whose durations add up to the original duration.
+- Choose **English** or **සිංහල**. Try “Add reading at 16:00 for 30 min” or “එක් කරන්න පාඩම් කිරීම 16:00 මිනිත්තු 30”. The Sinhala controls offer weekly plans, reports, coaching and habits. Some interface labels remain English. Open-ended bilingual conversation requires cloud chat.
+- The microphone uses browser speech recognition and places the transcript in the composer for review. **Listen** uses speech synthesis. Browser services may process audio or text online. Microphone permissions and available voices vary by language and device.
+
+### Personal keys and data sharing
+
+Copilot starts in local mode. Use **Copilot → Settings** to save a personal Groq key, then turn on **Enable Groq chat**. A saved key is untested until a reply succeeds. A green indicator means the last cloud response succeeded. If a request fails, Copilot shows the local response. Weekly planning, task creation drafts and breakdowns run locally.
+
+With cloud enabled, Copilot sends your question, daily planner facts, habit suggestion, weekly summary and up to five previous Groq exchanges (1,800 history characters) to the provider. It excludes journal text and daily notes unless pasted into the chat. The older quick assistant keeps its own opt-in and session-only conversation.
+
+ASP.NET Core Data Protection protects each personal key with an account-specific purpose. The API returns status only. The key is excluded from workspace exports. Keep the app on loopback and protect the server's OS account and Data Protection key ring. Losing the ring may require re-entering the key. A personal key overrides the optional shared server key for both assistants. Removing it restores the server fallback if set.
+
+### Checks
+
+Run `npm test --prefix web`, `npm run build --prefix web` and `dotnet build LifeOS.slnx -c Release`. The existing CI workflow includes those checks. For optional browser tests use a disposable PostgreSQL database, no server Groq key, and Python Playwright with Chromium. Run `python tests/copilot.py` on the built app at port 5184. The test creates isolated accounts and simulates provider replies. Check real speech and a live key separately on your device.
+
+## Phase 06.1 · Interactive calendar
+
+Open **Planner → Day** or select the small clock on Today. Choose **Full screen** to fill the browser window. Escape closes an open editor first, then exits the expanded calendar. The compact Today dashboard still has the original timeline and quick planning controls.
+
+- Midnight sits at the top of the 24-hour dial. The orange marker shows local time, and the inner violet hand tracks minutes. Live hands are shown on today's date. Hover or keyboard-focus an arc for a detail card. Select it or press Enter to edit. On a small screen use the agenda for short arcs.
+- Drag a colored arc to move a task within the day in five-minute increments. Completed and fixed tasks stay pinned. Overlaps and moves through midnight revert. Use the circle next to an agenda entry to finish or reopen it.
+- **Week** shows a scrollable 24-hour grid with seven day columns. Select a heading or event to open that day. Unscheduled items are counted in the heading.
+- **Optimize schedule** previews changes for unscheduled tasks and future flexible tasks from 08:00 to 22:00. Stars take the earliest available slot. Other tasks use a local statistical model that estimates the likelihood of completion by hour and category from up to 60 prior days. Defaults favor focus work around 10:00, personal tasks around 14:00 and wellness around 17:00. The model uses scheduled times and completion flags, not measured work times. Proposals are greedy and can leave work unscheduled. Review the list before selecting **Apply changes**. This feature works independently of Groq.
+
+Run the existing web checks and build before publishing. For the optional Playwright test run `python tests/studio.py` on a disposable local database with the built API running. It creates a sample account. Use a pull request from `feature/phase-06-1-clock` based on Phase 06 and tag the verified merged commit `v0.6.1`.
+
+## Phase 06 · Life assistant
+
+Stop the old server, then run `./Start.ps1 -Rebuild` in PowerShell from the project root. Add `-UseInstalledPostgres` if you already use installed PostgreSQL. Keep your existing database. No schema change is required.
+
+Choose a date and open **Ask Life OS** beside the date arrows. The assistant starts in local mode each time.
+
+- Try **Add urgent study notes at 3 pm for 45 minutes**. Use one English task at a time, 12-hour or 24-hour time, and whole minutes or hours. Default duration is 30 minutes. Select the date first. Recurring tasks and reminders are outside this release.
+- Try **Add reading for 20 min**, apply it, then **Plan my day**. The planner fills open five-minute slots between 08:00 and 22:00, starting after the current minute today. It keeps existing blocks and reports tasks that do not fit. If a new task overlaps, review the proposed alternative before applying.
+- **Priorities** highlights imminent work, starred tasks and focus tasks. **Insights** counts completed tasks and estimated focus minutes over seven calendar days ending on the selected date. **Habits** suggests a small next step based on logged days. **Morning briefing** and **Evening recap** run on demand.
+- Local mode uses the task classifier, scheduling rules and templated replies. It works without a cloud connection once the app and dependencies are installed. Life OS still needs its local server and database.
+
+### Optional Groq chat
+
+Create a key at [Groq Console](https://console.groq.com/keys). Check [plan limits](https://console.groq.com/docs/rate-limits). Keep it off GitHub. To avoid putting the key into command history, run in PowerShell before launching the app.
+
+```powershell
+$env:GROQ_API_KEY = [System.Net.NetworkCredential]::new("", (Read-Host "Groq key" -AsSecureString)).Password
+try { .\Start.ps1 -Rebuild } finally { Remove-Item Env:GROQ_API_KEY -ErrorAction SilentlyContinue }
+```
+
+Turn on **Use Groq for chat and briefings** in the assistant. The authenticated server calls `openai/gpt-oss-20b`. The key is shared by local accounts through the server. The provider receives the question, up to three recent cloud exchanges, selected date, local time, priorities, scheduled task details, habit suggestion and progress totals. Journal text, planner notes and mood are excluded unless you type them into chat. Closing the dialog clears chat in the browser. Provider retention policies apply separately.
+
+Cloud responses are read-only. Check suggestions against your calendar. A missing key, timeout or provider error switches that response to local rules. Task drafts, conflict checks and automatic scheduling stay local.
+
+### Verification and release
+
+Run `npm test --prefix web`, `npm run build --prefix web` and `dotnet build LifeOS.slnx -c Release`. These checks also run on pull requests to main. For optional browser coverage use a disposable PostgreSQL database with the API running on loopback port 5184, no Groq key, and Python Playwright with Chromium installed. Run `python tests/assistant.py`. It creates a test account and mocks the cloud success response.
+
+Open a pull request from `feature/phase-06-ai-assistant` into main. Review the diff and wait for CI before merging. After verifying the merged commit, tag that commit as `v0.6.0` and publish release notes covering the local defaults and optional data sharing.
+
 ## Phase 05 · Interactive scheduling
 
 - **Today** displays a 24-hour clock. Midnight is at the top and noon at the bottom. The marker follows the device clock. Colored arcs represent scheduled blocks. Select the clock to open Planner.

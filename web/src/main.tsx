@@ -1,3 +1,8 @@
+import { Wellness } from "./Wellness";
+import { changeHabit, minutesFor } from "./wellbeing";
+import { Finance } from "./Finance";
+import { Copilot } from "./Copilot";
+import { Assistant } from "./Assistant";
 import { Dial, Schedule } from "./Schedule";
 import { suggest } from "./planner";
 import { Water, Flower, Forest, Trophies, Breathe } from "./Garden";
@@ -239,7 +244,15 @@ function backup(state: Workspace) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
-const pages = ["Today", "Planner", "Habits", "Journal"];
+const pages = [
+  "Today",
+  "Planner",
+  "Habits",
+  "Journal",
+  "Wellness",
+  "Finance",
+  "Copilot",
+];
 function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
   const [status, report] = useState("PostgreSQL connected");
   const [store] = useState(() => persistence(snapshot, report));
@@ -374,12 +387,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
   const water = db.habits.find((h) => h.ic === "water");
   function adjust(id: number, target: number, delta: number) {
     if (date > today) return;
-    update({
-      values: {
-        ...day.values,
-        [id]: Math.min(target, Math.max(0, (day.values[id] || 0) + delta)),
-      },
-    });
+    update(changeHabit(day, id, target, delta));
   }
   const waterCard = water && (
     <Water
@@ -442,7 +450,13 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
               <div className="row">
                 <button
                   className="round"
-                  disabled={!val || date > today}
+                  disabled={
+                    !val ||
+                    date > today ||
+                    (!!day.wellbeing &&
+                      minutesFor(day.wellbeing, h.id) > 0 &&
+                      !day.wellbeing.manual?.[h.id])
+                  }
                   aria-label={"Decrease " + h.name}
                   onClick={() => change(-1)}
                 >
@@ -466,6 +480,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
   const [week, view] = useState(false);
   const schedule = (
     <Schedule
+      planner={page === "Planner"}
       week={week}
       view={view}
       day={day}
@@ -624,30 +639,35 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
         </div>
       </header>
       <main>
-        <div className="row dates">
-          <div>
-            <I k="Planner" />
-            {new Date(date + "T12:00").toLocaleDateString("en-US", {
-              weekday: "long",
-              month: "long",
-              day: "numeric",
-            })}
-          </div>
-          <button aria-label="Previous day" onClick={() => shift(-1)}>
-            <I k="prev" w={15} />
-          </button>
-          <button aria-label="Next day" onClick={() => shift(1)}>
-            <I k="next" w={15} />
-          </button>
-          {date !== dateKey() && (
-            <button className="link" onClick={() => setDate(dateKey())}>
-              Today
+        {page !== "Finance" && (
+          <div className="row dates">
+            <div>
+              <I k="Planner" />
+              {new Date(date + "T12:00").toLocaleDateString("en-US", {
+                weekday: "long",
+                month: "long",
+                day: "numeric",
+              })}
+            </div>
+            <button aria-label="Previous day" onClick={() => shift(-1)}>
+              <I k="prev" w={15} />
             </button>
-          )}
-          <small className="sample" role="status">
-            {status}
-          </small>
-        </div>
+            <button aria-label="Next day" onClick={() => shift(1)}>
+              <I k="next" w={15} />
+            </button>
+            {date !== dateKey() && (
+              <button className="link" onClick={() => setDate(dateKey())}>
+                Today
+              </button>
+            )}
+            <button className="askLife" onClick={() => open("Life assistant")}>
+              <I k="star" w={16} /> Ask Life OS
+            </button>
+            <small className="sample" role="status">
+              {status}
+            </small>
+          </div>
+        )}
         {failure && (
           <article role="alert">
             <b>
@@ -688,7 +708,14 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
               ))}
             </div>
             {page === "Today" && (
-              <Dial day={day} time={clock} open={() => go("Planner")} />
+              <Dial
+                day={day}
+                time={clock}
+                open={() => {
+                  view(false);
+                  go("Planner");
+                }}
+              />
             )}
             <div className="intro">
               <h1>
@@ -754,9 +781,28 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
         ) : page === "Planner" ? (
           <>
             {schedule}
-            {agenda}
+            {(week || !list.length) && agenda}
             <Timer owner={snapshot.owner} />
           </>
+        ) : page === "Wellness" ? (
+          <Wellness
+            db={db}
+            date={date}
+            today={today}
+            update={update}
+            select={setDate}
+            xp={g.xp}
+          />
+        ) : page === "Finance" ? (
+          <Finance owner={snapshot.owner} today={today} />
+        ) : page === "Copilot" ? (
+          <Copilot
+            owner={snapshot.owner}
+            db={db}
+            patch={patch}
+            date={date}
+            select={setDate}
+          />
         ) : (
           journal
         )}
@@ -766,7 +812,14 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
       </div>
       {modal && (
         <Modal key={modal} title={modal} close={close}>
-          {modal === "Trophy shelf" ? (
+          {modal === "Life assistant" ? (
+            <Assistant
+              db={db}
+              date={date}
+              owner={snapshot.owner}
+              save={(tasks) => update({ tasks })}
+            />
+          ) : modal === "Trophy shelf" ? (
             <Trophies g={g} />
           ) : modal === "Plan my day" ? (
             <Proposal

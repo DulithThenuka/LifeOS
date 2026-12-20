@@ -1,3 +1,4 @@
+import { Studio, WeekGrid } from "./Studio";
 import { useState, useEffect, useRef, type PointerEvent } from "react";
 import {
   summary,
@@ -118,6 +119,7 @@ export function Dial({
   );
 }
 type Props = {
+  planner: boolean;
   week: boolean;
   view: (open: boolean) => void;
   date: string;
@@ -303,6 +305,7 @@ function Timeline({
   );
 }
 export function Schedule({
+  planner,
   week,
   view,
   date,
@@ -329,6 +332,21 @@ export function Schedule({
       ),
     )
     .slice(0, 4);
+  const [expanded, expand] = useState(false);
+  useEffect(() => {
+    if (!expanded) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    function escape(e: KeyboardEvent) {
+      if (e.key === "Escape" && !document.querySelector("dialog[open]"))
+        expand(false);
+    }
+    window.addEventListener("keydown", escape);
+    return () => {
+      window.removeEventListener("keydown", escape);
+      document.body.style.overflow = previous;
+    };
+  }, [expanded]);
   const [hour, inspect] = useState<number | null>(null);
   const pick = (d: string) => {
     select(d);
@@ -346,7 +364,21 @@ export function Schedule({
     select(dateKey(d));
   }
   return (
-    <article className="schedule">
+    <article className={"schedule" + (expanded ? " expanded" : "")}>
+      {expanded && (
+        <div className="inline fullDate">
+          <button aria-label="Previous date" onClick={() => jump(-1)}>
+            ←
+          </button>
+          {dateLabel(date)}
+          <button aria-label="Next date" onClick={() => jump(1)}>
+            →
+          </button>
+          <button className="soft" onClick={() => select(today)}>
+            Today
+          </button>
+        </div>
+      )}
       <div className="row scheduleHead">
         <h2>
           {week
@@ -354,6 +386,9 @@ export function Schedule({
             : "Your day"}
         </h2>
         <div className="actions">
+          <button className="expandCalendar" onClick={() => expand(!expanded)}>
+            {expanded ? "Exit full screen" : "Full screen"}
+          </button>
           <div className="viewToggle">
             {["Day", "Week"].map((label, i) => (
               <button
@@ -370,143 +405,128 @@ export function Schedule({
           </button>
         </div>
       </div>
-      {week ? (
-        <>
-          <div className="row">
-            <button aria-label="Previous week" onClick={() => jump(-7)}>
-              ← Previous week
-            </button>
-            <button aria-label="Next week" onClick={() => jump(7)}>
-              Next week →
-            </button>
-          </div>
-          <div className="weekGrid">
-            {dates.map((d) => {
-              const tasks = db.days[d]?.tasks ?? [],
-                s = summary(tasks, null);
-              return (
-                <button
-                  className={"weekCell" + (d === date ? " picked" : "")}
-                  key={d}
-                  onClick={() => pick(d)}
-                >
-                  <b>
-                    {new Date(d + "T12:00").toLocaleDateString("en-US", {
-                      weekday: "short",
-                      day: "numeric",
-                      month: "short",
-                    })}
-                  </b>
-                  <small>{duration(s.busy)} planned</small>
-                  {s.blocks.map((t) => (
-                    <span
-                      key={t.id}
-                      style={{ borderLeftColor: colors[t.kind] }}
-                    >
-                      {stamp(t.time)} · {t.title}
-                    </span>
-                  ))}
-                  {!tasks.length && <small>Open day</small>}
-                  {tasks.length > s.blocks.length && (
-                    <small>{tasks.length - s.blocks.length} unscheduled</small>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </>
-      ) : (
-        <>
-          <div className="dayLine">
-            <b>
-              {current
-                ? "Now · " +
-                  current.title +
-                  " · " +
-                  duration(current.time + current.min - minute!) +
-                  " left"
-                : minute === null
-                  ? dateLabel(date)
-                  : "Free now"}
-            </b>
-            {Object.entries(colors).map(([k, c]) => (
-              <span key={k}>
-                <i style={{ background: c }} />
-                {k}
-              </span>
-            ))}
-          </div>
-          <Timeline
-            key={date}
-            blocks={blocks}
-            minute={minute}
-            edit={edit}
-            move={(t, time) =>
-              update({
-                tasks: day.tasks.map((a) =>
-                  a.id === t.id ? { ...a, time } : a,
-                ),
-              })
-            }
-          />
-          <div className="row">
-            <b>Busy hours</b>
-            <small>
-              {hour === null
-                ? "Minutes booked per hour"
-                : stamp(hour * 60) + " · " + hours[hour] + " min booked"}
-            </small>
-          </div>
-          <div className="barGrid">
-            {hours.map((n, i) => (
-              <button
-                key={i}
-                aria-label={stamp(i * 60) + " " + n + " minutes booked"}
-                onFocus={() => inspect(i)}
-                onPointerEnter={() => inspect(i)}
-                onClick={() => inspect(i)}
-              >
-                <span
-                  style={{
-                    height: (n / 60) * 100 + "%",
-                    background: n > 44 ? "#7865cd" : "#aba1e3",
-                  }}
-                />
-                <small>{i % 3 === 0 ? String(i).padStart(2, "0") : ""}</small>
+      <div className="scheduleView" key={week ? "week" : "day"}>
+        {week ? (
+          <>
+            <div className="row">
+              <button aria-label="Previous week" onClick={() => jump(-7)}>
+                ← Previous week
               </button>
-            ))}
-          </div>
-          <div className="numbers">
-            {[
-              ["Planned", duration(busy)],
-              ["Free in 24h", duration(free)],
-              [
-                "Done",
-                duration(
-                  blocks.filter((t) => t.done).reduce((s, t) => s + t.min, 0),
-                ),
-              ],
-              ["Open tasks", day.tasks.filter((t) => !t.done).length],
-            ].map(([label, n]) => (
-              <div key={label}>
-                <small>{label}</small>
-                <b>{n}</b>
-              </div>
-            ))}
-          </div>
-          <small>
-            Next open window ·{" "}
-            {gaps[0]
-              ? stamp(gaps[0].start) +
-                " – " +
-                stamp(gaps[0].end) +
-                " (" +
-                duration(gaps[0].end - gaps[0].start) +
-                ")"
-              : "No room left"}
-          </small>
-        </>
-      )}
+              <button aria-label="Next week" onClick={() => jump(7)}>
+                Next week →
+              </button>
+            </div>
+            <WeekGrid
+              db={db}
+              dates={dates}
+              date={date}
+              pick={pick}
+              time={time}
+            />
+          </>
+        ) : (
+          <>
+            {(planner || expanded) && (
+              <Studio
+                key={date}
+                db={db}
+                date={date}
+                time={time}
+                edit={edit}
+                save={(tasks) => update({ tasks })}
+              />
+            )}
+            <div className="dayLine">
+              <b>
+                {current
+                  ? "Now · " +
+                    current.title +
+                    " · " +
+                    duration(current.time + current.min - minute!) +
+                    " left"
+                  : minute === null
+                    ? dateLabel(date)
+                    : "Free now"}
+              </b>
+              {Object.entries(colors).map(([k, c]) => (
+                <span key={k}>
+                  <i style={{ background: c }} />
+                  {k}
+                </span>
+              ))}
+            </div>
+            <Timeline
+              key={date}
+              blocks={blocks}
+              minute={minute}
+              edit={edit}
+              move={(t, time) =>
+                update({
+                  tasks: day.tasks.map((a) =>
+                    a.id === t.id ? { ...a, time } : a,
+                  ),
+                })
+              }
+            />
+            <div className="row">
+              <b>Busy hours</b>
+              <small>
+                {hour === null
+                  ? "Minutes booked per hour"
+                  : stamp(hour * 60) + " · " + hours[hour] + " min booked"}
+              </small>
+            </div>
+            <div className="barGrid">
+              {hours.map((n, i) => (
+                <button
+                  key={i}
+                  aria-label={stamp(i * 60) + " " + n + " minutes booked"}
+                  onFocus={() => inspect(i)}
+                  onPointerEnter={() => inspect(i)}
+                  onClick={() => inspect(i)}
+                >
+                  <span
+                    style={{
+                      height: (n / 60) * 100 + "%",
+                      background: n > 44 ? "#7865cd" : "#aba1e3",
+                    }}
+                  />
+                  <small>{i % 3 === 0 ? String(i).padStart(2, "0") : ""}</small>
+                </button>
+              ))}
+            </div>
+            <div className="numbers">
+              {[
+                ["Planned", duration(busy)],
+                ["Free in 24h", duration(free)],
+                [
+                  "Done",
+                  duration(
+                    blocks.filter((t) => t.done).reduce((s, t) => s + t.min, 0),
+                  ),
+                ],
+                ["Open tasks", day.tasks.filter((t) => !t.done).length],
+              ].map(([label, n]) => (
+                <div key={label}>
+                  <small>{label}</small>
+                  <b>{n}</b>
+                </div>
+              ))}
+            </div>
+            <small>
+              Next open window ·{" "}
+              {gaps[0]
+                ? stamp(gaps[0].start) +
+                  " – " +
+                  stamp(gaps[0].end) +
+                  " (" +
+                  duration(gaps[0].end - gaps[0].start) +
+                  ")"
+                : "No room left"}
+            </small>
+          </>
+        )}
+      </div>
       <div className="dayExtras">
         <div>
           <h3>Coming up</h3>
