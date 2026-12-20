@@ -51,9 +51,16 @@ builder.Services.AddAuthentication(scheme).AddCookie(o =>
     };
 });
 builder.Services.AddAuthorization();
+builder.Services.AddHttpClient("groq", c => c.Timeout = TimeSpan.FromSeconds(12))
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 builder.Services.AddRateLimiter(o =>
 {
     o.RejectionStatusCode = 429;
+    o.AddFixedWindowLimiter("assistant", options =>
+    {
+        options.PermitLimit = 10;
+        options.Window = TimeSpan.FromMinutes(1);
+    });
     o.AddFixedWindowLimiter("auth", options =>
     {
         options.PermitLimit = 15;
@@ -181,6 +188,13 @@ app.MapPut("/api/workspace", async (Update update, HttpContext context, Cancella
     var revision = await cmd.ExecuteScalarAsync(ct);
     return revision == null ? Results.Conflict() : Results.Ok(new { revision });
 }).RequireAuthorization();
+app.MapPost("/api/assistant", (ChatInput input, HttpContext context, IHttpClientFactory clients,
+    IConfiguration config, CancellationToken ct) =>
+{
+    if (context.Request.Headers["X-Workspace"] != Owner(context.User).ToString())
+        return Task.FromResult<IResult>(Results.Conflict());
+    return Assistant.Reply(input, clients, config, ct);
+}).RequireAuthorization().RequireRateLimiting("assistant");
 if (await HasLegacy()) Console.WriteLine($"Phase 02 import code (keep private): {code}");
 await app.RunAsync();
 

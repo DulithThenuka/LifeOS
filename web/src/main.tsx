@@ -1,3 +1,4 @@
+import { Assistant } from "./Assistant";
 import { Dial, Schedule } from "./Schedule";
 import { suggest } from "./planner";
 import { Water, Flower, Forest, Trophies, Breathe } from "./Garden";
@@ -466,6 +467,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
   const [week, view] = useState(false);
   const schedule = (
     <Schedule
+      planner={page === "Planner"}
       week={week}
       view={view}
       day={day}
@@ -644,6 +646,9 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
               Today
             </button>
           )}
+          <button className="askLife" onClick={() => open("Life assistant")}>
+            <I k="star" w={16} /> Ask Life OS
+          </button>
           <small className="sample" role="status">
             {status}
           </small>
@@ -688,7 +693,14 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
               ))}
             </div>
             {page === "Today" && (
-              <Dial day={day} time={clock} open={() => go("Planner")} />
+              <Dial
+                day={day}
+                time={clock}
+                open={() => {
+                  view(false);
+                  go("Planner");
+                }}
+              />
             )}
             <div className="intro">
               <h1>
@@ -754,7 +766,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
         ) : page === "Planner" ? (
           <>
             {schedule}
-            {agenda}
+            {(week || !list.length) && agenda}
             <Timer owner={snapshot.owner} />
           </>
         ) : (
@@ -766,7 +778,14 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
       </div>
       {modal && (
         <Modal key={modal} title={modal} close={close}>
-          {modal === "Trophy shelf" ? (
+          {modal === "Life assistant" ? (
+            <Assistant
+              db={db}
+              date={date}
+              owner={snapshot.owner}
+              save={(tasks) => update({ tasks })}
+            />
+          ) : modal === "Trophy shelf" ? (
             <Trophies g={g} />
           ) : modal === "Plan my day" ? (
             <Proposal

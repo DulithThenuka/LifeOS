@@ -1,0 +1,459 @@
+.schedule {
+  --signal: #e86348;
+  --violet: #8061dc;
+  --rose: #df5686;
+  --mint: #219b80;
+  --wash: #efecff;
+  --edge: #fff5e8;
+}
+.dark .schedule {
+  --signal: #ff9278;
+  --violet: #b09aff;
+  --rose: #fd91b9;
+  --mint: #5cd9b0;
+  --wash: #352e55;
+  --edge: #382e42;
+}
+.schedule.expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  margin: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: 0;
+  padding: 22px max(4vw, 16px) 72px;
+  overscroll-behavior: contain;
+}
+.fullDate {
+  justify-content: center;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+.expandCalendar {
+  color: var(--accent);
+}
+.scheduleView {
+  animation: studioIn 0.32s ease-out;
+}
+@keyframes studioIn {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+}
+.studio {
+  display: grid;
+  grid-template-columns: 1.16fr 1fr;
+  gap: clamp(16px, 3vw, 54px);
+  align-items: center;
+  margin: 20px 0 28px;
+}
+.orbitPanel {
+  border-radius: 26px;
+  background:
+    radial-gradient(ellipse at 80% 5%, var(--edge), transparent 55%),
+    linear-gradient(135deg, var(--wash), var(--bg));
+  padding: 10px 0 18px;
+  text-align: center;
+  min-width: 0;
+}
+.orbit {
+  position: relative;
+  margin: auto;
+  width: min(100%, 540px);
+  color: var(--muted);
+}
+.expanded .orbit {
+  width: min(100%, 65vh);
+}
+.orbit svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  user-select: none;
+}
+.orbit .face {
+  fill: var(--card);
+  filter: drop-shadow(0 7px 13px #332e6014);
+}
+.track,
+.segment {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 26;
+}
+.schedule .Focus {
+  --tone: var(--violet);
+}
+.schedule .Personal {
+  --tone: var(--rose);
+}
+.schedule .Wellness {
+  --tone: var(--mint);
+}
+.segment {
+  stroke: var(--tone);
+  cursor: grab;
+  touch-action: none;
+  transition:
+    stroke-width 0.18s,
+    opacity 0.25s;
+}
+.segment:active {
+  cursor: grabbing;
+}
+.segment.finished,
+.segment.pinned {
+  cursor: pointer;
+}
+.segment.finished {
+  opacity: 0.42;
+}
+.segment.live,
+.segment.lit,
+.segment:focus-visible {
+  stroke-width: 33;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--tone) 70%, transparent));
+  outline: none;
+}
+.segment.invalid {
+  stroke: #e63232;
+}
+.hand {
+  transform-origin: 240px 240px;
+  transition: transform 1s linear;
+  pointer-events: none;
+}
+.orbitInfo {
+  position: absolute;
+  inset: 30%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  color: var(--ink);
+  gap: 5px;
+}
+.orbitInfo small {
+  font-size: clamp(9px, 1vw, 12px);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+  font-weight: 700;
+}
+.orbitInfo b {
+  font:
+    clamp(32px, 4vw, 62px) / 1 Georgia,
+    serif;
+  letter-spacing: -0.04em;
+}
+.orbitInfo span {
+  font-weight: 600;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.orbitInfo em,
+.orbitHint,
+.studioList small {
+  font-style: normal;
+  color: var(--muted);
+  font-size: 13px;
+}
+.orbitHint {
+  padding: 0 10px;
+  overflow-wrap: anywhere;
+}
+.studioList {
+  min-width: 0;
+}
+.studioList h3 {
+  font: 26px Georgia;
+  margin: 0;
+}
+.progressLine {
+  margin: 18px 0 9px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--line);
+}
+.progressLine span {
+  display: block;
+  height: 6px;
+  background: linear-gradient(90deg, var(--violet), var(--mint));
+  transition: width 0.45s;
+}
+.orbitRows {
+  max-height: 340px;
+  overflow: auto;
+  margin: 16px 0;
+  scrollbar-width: thin;
+}
+.orbitRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  margin: 0 0 7px;
+  background: var(--card);
+}
+.orbitRow.picked {
+  border-color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 8%, var(--card));
+}
+.orbitCheck {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--tone);
+  flex-shrink: 0;
+}
+.checked .orbitCheck {
+  background: var(--tone);
+  color: var(--card);
+}
+.checked .orbitCheck span,
+.task.done .check svg {
+  animation: checkPop 0.45s ease-out;
+}
+@keyframes checkPop {
+  from {
+    transform: scale(0.1) rotate(-35deg);
+  }
+  60% {
+    transform: scale(1.5);
+  }
+}
+.orbitTask {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  display: grid;
+  grid-template-columns: 60px 1fr auto;
+  gap: 6px;
+}
+.orbitTask time {
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.orbitTask b {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+.checked b,
+.weekEvent.checked {
+  text-decoration: line-through;
+  opacity: 0.65;
+}
+.optPreview {
+  margin-top: 12px;
+  background: var(--bg);
+  border-radius: 16px;
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+.optPreview small {
+  display: block;
+  margin: 5px 0 13px;
+}
+.weekScroll {
+  max-height: 65vh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  margin: 10px 0 24px;
+  overscroll-behavior: contain;
+}
+.weekTable {
+  display: grid;
+  grid-template-columns: 56px repeat(7, minmax(115px, 1fr));
+  min-width: 861px;
+}
+.weekHours {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  background: var(--card);
+}
+.weekHours b,
+.weekTable .weekCell {
+  position: sticky;
+  top: 0;
+  height: 66px;
+  min-height: 66px;
+  width: 100%;
+  background: var(--card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 3px;
+  gap: 4px;
+  font-size: 13px;
+}
+.weekHours span {
+  display: block;
+  height: 60px;
+  padding: 4px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--muted);
+}
+.weekColumn {
+  border-left: 1px solid var(--line);
+}
+.weekColumn.chosen .weekCell {
+  color: var(--accent);
+  background: var(--soft);
+}
+.weekColumn.chosen {
+  background: color-mix(in srgb, var(--soft) 40%, transparent);
+}
+.weekBody {
+  height: 1440px;
+  position: relative;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 59px,
+    var(--line) 59px 60px
+  );
+}
+.weekBody i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--signal);
+  z-index: 2;
+  pointer-events: none;
+}
+.weekEvent {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  display: block;
+  padding: 0 5px;
+  border-radius: 5px;
+  border-left: 3px solid var(--tone);
+  overflow: hidden;
+  text-align: left;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  background: color-mix(in srgb, var(--tone) 23%, var(--card));
+  color: var(--ink);
+}
+.weekEvent:hover,
+.weekEvent:focus-visible {
+  z-index: 2;
+  min-height: 38px;
+  height: auto !important;
+  background: var(--soft);
+}
+@media (max-width: 850px) {
+  .studio {
+    grid-template-columns: 1fr;
+  }
+  .orbit {
+    max-width: 460px;
+  }
+  .schedule .scheduleHead .actions {
+    gap: 4px;
+  }
+  .scheduleHead .actions button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .orbitInfo em {
+    font-size: 11px;
+  }
+}
+@media (max-width: 480px) {
+  .orbitInfo {
+    gap: 2px;
+    inset: 29%;
+    font-size: 12px;
+  }
+  .orbitInfo em {
+    font-size: 10px;
+  }
+  .orbitInfo b {
+    font-size: 28px;
+  }
+  .orbitHint {
+    font-size: 12px;
+  }
+  .orbitTask {
+    padding: 9px 0;
+    font-size: 13px;
+  }
+  .orbitRow {
+    padding: 6px 9px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scheduleView,
+  .checked .orbitCheck span,
+  .task.done .check svg {
+    animation: none;
+  }
+  .schedule * {
+    transition: none !important;
+  }
+}
+.orbitInfo.orbitCard {
+  inset: 29%;
+  border-radius: 35%;
+  background: color-mix(in srgb, var(--tone) 9%, var(--card));
+  box-shadow: 0 9px 28px #251f5412;
+  border: 1px solid color-mix(in srgb, var(--tone) 24%, transparent);
+  padding: 6px;
+  animation: studioIn 0.18s ease-out;
+}
+.orbitCard b {
+  font-size: clamp(24px, 3vw, 42px);
+}
+.orbitCard span {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+.schedule .orbitTask time {
+  padding: 5px 2px;
+  text-align: center;
+  font-size: 12px;
+}
+.expandCalendar:before {
+  content: "";
+  width: 12px;
+  height: 10px;
+  border: 1.6px solid currentColor;
+  border-radius: 2px;
+}
+@media (max-width: 480px) {
+  .orbitCard small {
+    font-size: 8px;
+  }
+  .orbitCard span {
+    -webkit-line-clamp: 1;
+  }
+  .orbitCard em {
+    font-size: 9px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbitInfo.orbitCard {
+    animation: none;
+  }
+}

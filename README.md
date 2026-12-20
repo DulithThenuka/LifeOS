@@ -2,6 +2,47 @@
 
 A local personal planner built with React, TypeScript, ASP.NET Core 10 and PostgreSQL. The garden rewards daily habits. The clock connects your schedule to the current time. Task classification runs in the browser.
 
+## Phase 06.1 · Interactive calendar
+
+Open **Planner → Day** or select the small clock on Today. Choose **Full screen** to fill the browser window. Escape closes an open editor first, then exits the expanded calendar. The compact Today dashboard still has the original timeline and quick planning controls.
+
+- Midnight sits at the top of the 24-hour dial. The orange marker shows local time, and the inner violet hand tracks minutes. Live hands are shown on today's date. Hover or keyboard-focus an arc for a detail card. Select it or press Enter to edit. On a small screen use the agenda for short arcs.
+- Drag a colored arc to move a task within the day in five-minute increments. Completed and fixed tasks stay pinned. Overlaps and moves through midnight revert. Use the circle next to an agenda entry to finish or reopen it.
+- **Week** shows a scrollable 24-hour grid with seven day columns. Select a heading or event to open that day. Unscheduled items are counted in the heading.
+- **Optimize schedule** previews changes for unscheduled tasks and future flexible tasks from 08:00 to 22:00. Stars take the earliest available slot. Other tasks use a local statistical model that estimates the likelihood of completion by hour and category from up to 60 prior days. Defaults favor focus work around 10:00, personal tasks around 14:00 and wellness around 17:00. The model uses scheduled times and completion flags, not measured work times. Proposals are greedy and can leave work unscheduled. Review the list before selecting **Apply changes**. This feature works independently of Groq.
+
+Run the existing web checks and build before publishing. For the optional Playwright test run `python tests/studio.py` on a disposable local database with the built API running. It creates a sample account. Use a pull request from `feature/phase-06-1-clock` based on Phase 06 and tag the verified merged commit `v0.6.1`.
+
+## Phase 06 · Life assistant
+
+Stop the old server, then run `./Start.ps1 -Rebuild` in PowerShell from the project root. Add `-UseInstalledPostgres` if you already use installed PostgreSQL. Keep your existing database. No schema change is required.
+
+Choose a date and open **Ask Life OS** beside the date arrows. The assistant starts in local mode each time.
+
+- Try **Add urgent study notes at 3 pm for 45 minutes**. Use one English task at a time, 12-hour or 24-hour time, and whole minutes or hours. Default duration is 30 minutes. Select the date first. Recurring tasks and reminders are outside this release.
+- Try **Add reading for 20 min**, apply it, then **Plan my day**. The planner fills open five-minute slots between 08:00 and 22:00, starting after the current minute today. It keeps existing blocks and reports tasks that do not fit. If a new task overlaps, review the proposed alternative before applying.
+- **Priorities** highlights imminent work, starred tasks and focus tasks. **Insights** counts completed tasks and estimated focus minutes over seven calendar days ending on the selected date. **Habits** suggests a small next step based on logged days. **Morning briefing** and **Evening recap** run on demand.
+- Local mode uses the task classifier, scheduling rules and templated replies. It works without a cloud connection once the app and dependencies are installed. Life OS still needs its local server and database.
+
+### Optional Groq chat
+
+Create a key at [Groq Console](https://console.groq.com/keys). Check [plan limits](https://console.groq.com/docs/rate-limits). Keep it off GitHub. To avoid putting the key into command history, run in PowerShell before launching the app.
+
+```powershell
+$env:GROQ_API_KEY = [System.Net.NetworkCredential]::new("", (Read-Host "Groq key" -AsSecureString)).Password
+try { .\Start.ps1 -Rebuild } finally { Remove-Item Env:GROQ_API_KEY -ErrorAction SilentlyContinue }
+```
+
+Turn on **Use Groq for chat and briefings** in the assistant. The authenticated server calls `openai/gpt-oss-20b`. The key is shared by local accounts through the server. The provider receives the question, up to three recent cloud exchanges, selected date, local time, priorities, scheduled task details, habit suggestion and progress totals. Journal text, planner notes and mood are excluded unless you type them into chat. Closing the dialog clears chat in the browser. Provider retention policies apply separately.
+
+Cloud responses are read-only. Check suggestions against your calendar. A missing key, timeout or provider error switches that response to local rules. Task drafts, conflict checks and automatic scheduling stay local.
+
+### Verification and release
+
+Run `npm test --prefix web`, `npm run build --prefix web` and `dotnet build LifeOS.slnx -c Release`. These checks also run on pull requests to main. For optional browser coverage use a disposable PostgreSQL database with the API running on loopback port 5184, no Groq key, and Python Playwright with Chromium installed. Run `python tests/assistant.py`. It creates a test account and mocks the cloud success response.
+
+Open a pull request from `feature/phase-06-ai-assistant` into main. Review the diff and wait for CI before merging. After verifying the merged commit, tag that commit as `v0.6.0` and publish release notes covering the local defaults and optional data sharing.
+
 ## Phase 05 · Interactive scheduling
 
 - **Today** displays a 24-hour clock. Midnight is at the top and noon at the bottom. The marker follows the device clock. Colored arcs represent scheduled blocks. Select the clock to open Planner.
