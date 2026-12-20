@@ -2,6 +2,17 @@
 
 A local personal planner built with React, TypeScript, ASP.NET Core 10 and PostgreSQL. The garden rewards daily habits. The clock connects your schedule to the current time. Task classification runs in the browser.
 
+## Phase 09 · Goals and projects
+
+Start from the merged 0.8.0 source. Close old tabs, stop the old API, and run `./Start.ps1 -Rebuild` in PowerShell. Keep using `-UseInstalledPostgres` if you previously used that option. Goals and milestones are optional fields in the existing per-account workspace. No database reset or new API key is needed. Workspace JSON exports include goals and milestones.
+
+- In Goals, save a specific outcome, success measure, realistic plan, motivation and deadline. Pick a horizon and area. Vision board displays your caption with an illustrated landscape. Select a card to return to the goal.
+- Add a milestone or choose Break down goal. Type a project name to create a group within a goal. Use the project label on a milestone to move it. Empty groups disappear. Drag between board columns or use the status menu on touch devices and keyboards.
+- Local draft uses templates. Ask Groq explicitly submits the title, measure, plan and deadline through the existing authenticated assistant, independently of the Copilot chat preference. Review up to six lines before saving. A failed request supplies a local draft. Once added, linked tasks are ordinary Planner tasks and may appear in enabled cloud assistant context.
+- Steps are spaced across the selected start and deadline. Each gets the first available five-minute-aligned slot in 08:00–22:00 on its day, after the current minute for today. If there is no room it stays unscheduled. Open the date link to edit in Planner. Deleting the task deletes that milestone. Removing a goal detaches its tasks and reverses its XP.
+- Progress is the fraction of milestones completed. Each earns 10 XP on completion, even when finished early. Completing every milestone in a nonempty goal adds 50 XP. Reopening work reverses the relevant rewards. Reviews use the top date selector, Monday-based weeks and calendar months. Counts reflect current records, with actual completion dates kept separately from planned dates.
+- Run `npm test --prefix web`, `npm run build --prefix web` and `dotnet build LifeOS.slnx -c Release`. With a disposable PostgreSQL instance and API on port 5184, run `python tests/goals.py` with Playwright Chromium installed. This creates test accounts.
+
 ## Phase 08 · Health, wellness and lifestyle
 
 Start with a clean, committed Phase 07 (0.7.0) checkout. Stop the old API and run `./Start.ps1 -Rebuild` from the project root, adding `-UseInstalledPostgres` if that is your existing setup. The API stores validated wellness entries inside the signed-in account's versioned daily workspace. No PostgreSQL schema change is required. Close older Life OS tabs before using this build.
