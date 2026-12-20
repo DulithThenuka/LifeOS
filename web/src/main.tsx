@@ -1,3 +1,5 @@
+import { Wellness } from "./Wellness";
+import { changeHabit, minutesFor } from "./wellbeing";
 import { Finance } from "./Finance";
 import { Copilot } from "./Copilot";
 import { Assistant } from "./Assistant";
@@ -242,7 +244,15 @@ function backup(state: Workspace) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
-const pages = ["Today", "Planner", "Habits", "Journal", "Finance", "Copilot"];
+const pages = [
+  "Today",
+  "Planner",
+  "Habits",
+  "Journal",
+  "Wellness",
+  "Finance",
+  "Copilot",
+];
 function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
   const [status, report] = useState("PostgreSQL connected");
   const [store] = useState(() => persistence(snapshot, report));
@@ -377,12 +387,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
   const water = db.habits.find((h) => h.ic === "water");
   function adjust(id: number, target: number, delta: number) {
     if (date > today) return;
-    update({
-      values: {
-        ...day.values,
-        [id]: Math.min(target, Math.max(0, (day.values[id] || 0) + delta)),
-      },
-    });
+    update(changeHabit(day, id, target, delta));
   }
   const waterCard = water && (
     <Water
@@ -445,7 +450,13 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
               <div className="row">
                 <button
                   className="round"
-                  disabled={!val || date > today}
+                  disabled={
+                    !val ||
+                    date > today ||
+                    (!!day.wellbeing &&
+                      minutesFor(day.wellbeing, h.id) > 0 &&
+                      !day.wellbeing.manual?.[h.id])
+                  }
                   aria-label={"Decrease " + h.name}
                   onClick={() => change(-1)}
                 >
@@ -773,6 +784,15 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
             {(week || !list.length) && agenda}
             <Timer owner={snapshot.owner} />
           </>
+        ) : page === "Wellness" ? (
+          <Wellness
+            db={db}
+            date={date}
+            today={today}
+            update={update}
+            select={setDate}
+            xp={g.xp}
+          />
         ) : page === "Finance" ? (
           <Finance owner={snapshot.owner} today={today} />
         ) : page === "Copilot" ? (

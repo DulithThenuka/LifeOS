@@ -290,7 +290,11 @@ export function Trophies({ g }: { g: Progress }) {
     </>
   );
 }
-export function Breathe() {
+export function Breathe({
+  onLog,
+  meditation = false,
+}: { onLog?: (minutes: number) => void; meditation?: boolean } = {}) {
+  const [logged, mark] = useState(false);
   const [duration, setDuration] = useState(1);
   const [elapsed, setElapsed] = useState(0);
   const [start, setStart] = useState(0);
@@ -311,7 +315,7 @@ export function Breathe() {
   return (
     <article className="breathbox">
       <div className="row">
-        <h2>Breathe</h2>
+        <h2>{meditation ? "Meditate" : "Breathe"}</h2>
         <b>
           {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, "0")}
         </b>
@@ -322,9 +326,16 @@ export function Breathe() {
           {elapsed === total
             ? "Complete"
             : start
-              ? phase < 4000
-                ? "Breathe in"
-                : "Breathe out"
+              ? meditation
+                ? [
+                    "Settle in",
+                    "Notice sounds",
+                    "Feel your feet",
+                    "Return to the present",
+                  ][Math.min(3, Math.floor((elapsed * 4) / total))]
+                : phase < 4000
+                  ? "Breathe in"
+                  : "Breathe out"
               : elapsed
                 ? "Paused"
                 : "Ready"}
@@ -337,6 +348,7 @@ export function Breathe() {
             key={m}
             aria-pressed={duration === m}
             onClick={() => {
+              mark(false);
               setDuration(m);
               setElapsed(0);
             }}
@@ -351,6 +363,7 @@ export function Breathe() {
           onClick={() => {
             if (start) setStart(0);
             else {
+              mark(false);
               const offset = elapsed === total ? 0 : elapsed;
               setElapsed(offset);
               setStart(Date.now() - offset);
@@ -368,6 +381,18 @@ export function Breathe() {
           Reset
         </button>
       </div>
+      {onLog && elapsed === total && (
+        <button
+          className="soft wide"
+          disabled={logged}
+          onClick={() => {
+            onLog(duration);
+            mark(true);
+          }}
+        >
+          {logged ? "Session added" : "Log completed session"}
+        </button>
+      )}
     </article>
   );
 }

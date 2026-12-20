@@ -1,5 +1,6 @@
 export const paths: Record<string, string> = {
   Copilot: "M10 2Q10 11 2 12Q10 13 10 22Q11 13 19 12Q11 11 10 2M19 2v6m-3-3h6",
+  Wellness: "M12 21 3 12C-2 4 7 1 12 7C17 1 26 4 21 12Z M5 12h4l2-3 2 6 2-3h4",
   Finance: "M3 7h17v13H3V5l14-3v5M20 11h-6v5h6M16 13.5h.1",
   Today: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
   Planner:

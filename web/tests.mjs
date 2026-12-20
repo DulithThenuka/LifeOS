@@ -367,3 +367,54 @@ import {
     "Passed money precision, currencies, month-end recurrence, CSV handling and spending forecasts",
   );
 }
+
+import {
+  average,
+  lengthOfSleep,
+  fresh as freshLog,
+  progress,
+  changeHabit,
+  rowsFor,
+  weeklyCSV,
+  recommend,
+} from "./src/wellbeing.ts";
+{
+  const db = initial(),
+    date = "2026-12-20",
+    d = empty();
+  db.days[date] = d;
+  assert.equal(lengthOfSleep({ bed: 1350, wake: 375 }), 465);
+  assert.equal(lengthOfSleep({ bed: 100, wake: 400 }), 300);
+  assert.equal(average([undefined, 4, 2]), 3);
+  assert.equal(average([]), undefined);
+  Object.assign(d, changeHabit(d, 2, 30, 10));
+  const log = freshLog();
+  log.workouts = [{ id: "walk", name: "Walk", minutes: 40, effort: "Light" }];
+  log.sessions = [{ id: "sit", name: "Quiet", minutes: 10 }];
+  log.meals = [
+    { name: "Private meal", id: "one", kind: "Lunch", kcal: 324, protein: 7 },
+  ];
+  log.body = { weight: 62.25 };
+  Object.assign(d, progress(d, log, db));
+  assert.equal(d.values[2], 30);
+  assert.equal(growth(db, date).xp, 50);
+  assert.equal(rowsFor(db, date)[6].movement, 50);
+  Object.assign(d, progress(d, d.wellbeing, db));
+  assert.equal(growth(db, date).xp, 50);
+  Object.assign(d, progress(d, { ...d.wellbeing, workouts: [] }, db));
+  assert.equal(d.values[2], 10);
+  assert.equal(growth(db, date).xp, 25);
+  Object.assign(d, changeHabit(d, 2, 30, 10));
+  assert.equal(d.values[2], 20);
+  Object.assign(d, progress(d, { ...d.wellbeing, sessions: [] }, db));
+  assert.equal(growth(db, date).xp, 0);
+  assert.ok(!JSON.stringify(context(db, date)).includes("Private meal"));
+  assert.ok(!JSON.stringify(context(db, date)).includes("62.25"));
+  assert.ok(weeklyCSV(db, date).includes("324,7"));
+  for (const n of [17, 18, 19])
+    db.days["2026-12-" + n] = { ...empty(), values: { 0: 8 } };
+  assert.match(recommend(db, date), /Water reached its goal on 3 of 3/);
+  console.log(
+    "Passed overnight sleep, missing readings, workout and XP reversal, weekly data, local model and prompt isolation",
+  );
+}

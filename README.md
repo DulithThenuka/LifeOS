@@ -2,6 +2,32 @@
 
 A local personal planner built with React, TypeScript, ASP.NET Core 10 and PostgreSQL. The garden rewards daily habits. The clock connects your schedule to the current time. Task classification runs in the browser.
 
+## Phase 08 · Health, wellness and lifestyle
+
+Start with a clean, committed Phase 07 (0.7.0) checkout. Stop the old API and run `./Start.ps1 -Rebuild` from the project root, adding `-UseInstalledPostgres` if that is your existing setup. The API stores validated wellness entries inside the signed-in account's versioned daily workspace. No PostgreSQL schema change is required. Close older Life OS tabs before using this build.
+
+### Daily check-in
+
+- Select **Wellness → Daily**. Use the date arrows to add or correct past entries. The three animated rings open their weekly charts. The XP total covers all habits, including reading.
+- Log the night on the date you woke up. Sleep duration is the local clock interval from bedtime to wake time, including midnight rollover. It does not measure awakenings or sleep stages. Enter a self-reported quality rating from 1 to 5.
+- Log weight in kilograms and waist, chest or hip measurements in centimeters. Select a measurement to open its chart. Mood is shared with the journal. Select a stress rating from 1 to 5 or tap the selected value to clear it.
+- Add a meal and optionally enter whole kcal and grams of protein. Daily totals sum the supplied values only. No automatic nutrient estimation is performed. Select any logged meal, workout or practice to edit or delete it.
+- Water uses the same glass count as Today. Workouts and mindfulness sessions add minutes to their corresponding garden habits. Garden progress stops at the target while this workspace shows the full minutes. The garden awards 25 XP per completed habit per day. Only record each activity once. To replace an earlier manual entry, remove those manual minutes before adding a detailed workout. Deleting the workout restores the remaining manual minutes.
+
+### Mind studio and reports
+
+**Mind studio** provides visual prompts for breathing and meditation. Choose 1, 3, 5 or 10 minutes. Timers support pause, resume and reset. Select **Log completed session** once after finishing. Changing day, leaving the studio or reloading resets an unfinished timer.
+
+**Weekly report** covers Monday to Sunday. Select a metric and a date to inspect the trend, or use the arrows to move between weeks. Averages for sleep, stress, nutrition and body measurements omit missing readings. Workout and practice minutes include manual garden progress. The CSV includes daily numbers and mood, excluding names of meals and workouts.
+
+The local nearest-neighbor model ranks incomplete habits using up to five similar days from the previous 60 logged days. It compares progress on the other habits and favors matching weekdays. With fewer than three examples, suggestions use current progress. This feature offers habit prompts only. It does not diagnose conditions, recommend treatments or set medical targets.
+
+### Privacy and verification
+
+The existing planner JSON backup now contains wellness data. Keep that file and weekly CSV exports private. Database administrators can read the workspace. The app does not separately encrypt wellness records. The suggestion model runs in the browser without a provider key. Existing opt-in cloud chat can still share habit progress or any details you type. It does not automatically include the dedicated wellness log.
+
+Run `npm test --prefix web`, `npm run build --prefix web` and `dotnet build LifeOS.slnx -c Release`. For optional end-to-end checks run `python tests/wellness.py` with Python Playwright and Chromium against a disposable local database and API on port 5184. The test creates accounts with synthetic data and checks weekly downloads, account isolation, XP restoration and responsive views.
+
 ## Phase 07 · Personal finance
 
 Start with Phase 06.2 committed. Stop the previous server, then run `./Start.ps1 -Rebuild` from the project root in PowerShell. Keep the same database option (add `-UseInstalledPostgres` if appropriate). The API creates the separate `lifeos_finance` table on startup. Your database role needs permission to create that table. There is no data reset.

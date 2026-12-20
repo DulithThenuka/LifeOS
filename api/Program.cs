@@ -269,6 +269,7 @@ static bool Valid(JsonElement root)
                 day.Value.GetProperty("note").GetString() is not { Length: <= 5000 } ||
                 (day.Value.TryGetProperty("dayNote", out var note) && note.GetString() is not { Length: <= 2000 }) ||
                 day.Value.GetProperty("mood").GetString() is not ("" or "Rough" or "Low" or "Okay" or "Good" or "Great")) return false;
+            if (day.Value.TryGetProperty("wellbeing", out var health) && !Wellness.Valid(health)) return false;
             foreach (var val in day.Value.GetProperty("values").EnumerateObject())
                 if (!targets.TryGetValue(val.Name, out var max) || val.Value.GetInt32() < 0 || val.Value.GetInt32() > max) return false;
             var occupied = new bool[1440];

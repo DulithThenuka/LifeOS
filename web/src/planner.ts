@@ -18,6 +18,7 @@ export type Habit = {
   unit: string;
 };
 export type Day = {
+  wellbeing?: import("./wellbeing").WellnessLog;
   tasks: Task[];
   values: Record<number, number>;
   mood: string;
