@@ -291,3 +291,79 @@ import {
   );
   assert.equal(result.proposal.days["2026-12-21"].tasks[0].time, 960);
 }
+
+import {
+  parseMoney,
+  dueOn,
+  blankLedger,
+  summaryFor,
+  reportCSV,
+  forecast,
+  monthOffset,
+} from "./src/ledger.ts";
+{
+  assert.equal(parseMoney("101.09"), 10109);
+  assert.equal(parseMoney("-0.12", "signed"), -12);
+  for (const value of [
+    "0",
+    "1.201",
+    "NaN",
+    "-10",
+    "1e9",
+    "1000000001",
+    "",
+    "0.00",
+  ])
+    assert.throws(() => parseMoney(value));
+  const b = {
+    id: "bill",
+    name: "Phone",
+    wallet: "a",
+    amount: 900,
+    start: "2024-01-31",
+  };
+  assert.equal(dueOn(b, "2024-02"), "2024-02-29");
+  assert.equal(dueOn(b, "2024-03"), "2024-03-31");
+  assert.equal(dueOn(b, "2025-02"), "2025-02-28");
+  assert.equal(dueOn({ ...b, until: "2024-02-28" }, "2024-02"), null);
+  assert.equal(monthOffset("2026-01", -1), "2025-12");
+  const db = blankLedger();
+  db.wallets = [
+    { id: "a", name: "Cash", currency: "LKR", opening: 500 },
+    { id: "b", name: "Foreign", currency: "USD", opening: 3200 },
+  ];
+  db.bills = [b];
+  const item = {
+    wallet: "a",
+    date: "2026-02-10",
+    kind: "Expense",
+    category: "Food",
+    name: "=unsafe",
+    amount: 1000,
+  };
+  db.entries = [
+    item,
+    { ...item, wallet: "b", amount: 100 },
+    { ...item, kind: "Income", amount: 2000 },
+  ];
+  assert.equal(summaryFor(db, "USD", "2026-02").total, 3100);
+  const feb = summaryFor(db, "LKR", "2026-02");
+  assert.deepEqual([feb.total, feb.net, feb.pending], [1500, 1000, 900]);
+  db.entries.push({ ...item, date: "2026-02-28", amount: 900, bill: "bill" });
+  assert.equal(summaryFor(db, "LKR", "2026-02").pending, 0);
+  assert.equal(summaryFor(db, "LKR", "2026-03").pending, 900);
+  assert.ok(reportCSV(db, "2026-02", "LKR").includes("'=unsafe"));
+  assert.equal(forecast(db.entries, "2026-02-02"), null);
+  const samples = ["2025-11", "2025-12", "2026-01"].flatMap((m) => [
+    { ...item, date: m + "-01" },
+    { ...item, date: m + "-19", amount: 500 },
+  ]);
+  assert.equal(
+    forecast([...samples, item, { ...item, date: "2026-02-20" }], "2026-02-10")
+      .estimate,
+    1500,
+  );
+  console.log(
+    "Passed money precision, currencies, month-end recurrence, CSV handling and spending forecasts",
+  );
+}

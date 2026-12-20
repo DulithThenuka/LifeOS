@@ -2,6 +2,30 @@
 
 A local personal planner built with React, TypeScript, ASP.NET Core 10 and PostgreSQL. The garden rewards daily habits. The clock connects your schedule to the current time. Task classification runs in the browser.
 
+## Phase 07 · Personal finance
+
+Start with Phase 06.2 committed. Stop the previous server, then run `./Start.ps1 -Rebuild` from the project root in PowerShell. Keep the same database option (add `-UseInstalledPostgres` if appropriate). The API creates the separate `lifeos_finance` table on startup. Your database role needs permission to create that table. There is no data reset.
+
+### First month
+
+1. Open **Finance → Add account**. Choose a nickname, opening balance and currency. Record cash, bank and digital accounts manually. Never enter bank credentials, card numbers or PINs.
+2. Choose **+ Transaction** to add income or an expense. Select a row in **Activity** to edit or delete it. Account balance includes the opening balance and all recorded transactions, including any future-dated entries. The other overview figures refer to the selected month and currency. Opening balances are excluded from income.
+3. Set a monthly spending limit. The dashboard flags approximately 80% usage, actual overspending, unpaid bills that would exceed the limit and projected overspending. Alerts appear in the Finance page only. Click a monthly bar to change month or a category to filter activity.
+4. In **Goals & bills**, add savings targets and update saved amounts manually. Goals track progress without moving money. Add a subscription with its first payment date and optional end date. Short months use their last day. **Mark paid** posts one expense for that due date. Deleting the expense reopens the bill. Deleting a subscription keeps recorded payments. Schedule edits affect unpaid occurrences including earlier months. There is no automatic debit or bank connection.
+5. Select days in **Calendar** to inspect or record entries. In **Report**, download a monthly CSV or the separate all-currency JSON export. Finance data is excluded from the planner backup and assistant context. Keep export files private. This release provides export only.
+
+### Calculation and storage
+
+Amounts use integer minor units, with up to two decimal places. The supported currencies are LKR, USD, EUR, GBP, INR, AUD, CAD and SGD. Currency views stay separate. There is no currency conversion. Use one spending limit per month per currency.
+
+The local forecast compares month-to-date expenses with the same point in each of the preceding 12 months. With at least three months of expenses it estimates remaining spending from the three closest months. With less history, a daily-pace estimate appears from day five when spending is recorded. Forecasts are estimates based on your entries. Incomplete history, irregular purchases and future entries can distort comparisons. No cloud AI key is needed.
+
+The authenticated API reads and writes only the signed-in account's ledger. The database stores JSONB, with revision checks for concurrent edits. Reload before retrying a stale save. The ledger is not encrypted separately from the database. Administrators with database access can read it. The local edition supports up to 100 accounts, 15,000 transactions, 500 subscriptions, 200 goals and 1,500 budgets per user, subject to the request size limit.
+
+### Verification
+
+Run `npm test --prefix web`, `npm run build --prefix web` and `dotnet build LifeOS.slnx -c Release`. The existing CI workflow includes these checks. To run optional browser checks, start the app with a disposable database and Chromium installed through Python Playwright. Run `python tests/finance.py`. It creates two temporary test users and checks isolation, reports, balances, subscriptions and stale writes.
+
 ## Phase 06.2 · Life Copilot
 
 Start from a committed Phase 06.1 checkout. Stop any old server and run `./Start.ps1 -Rebuild` in PowerShell. Keep your usual database option. The first launch automatically adds the nullable `protected_groq_key` column to `lifeos_accounts`. The database role must be able to alter that table.

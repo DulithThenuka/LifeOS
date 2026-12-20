@@ -25,6 +25,10 @@ await using (var init = source.CreateCommand("""
       revision bigint NOT NULL DEFAULT 0, state jsonb, imported boolean NOT NULL DEFAULT false,
       created_at timestamptz NOT NULL DEFAULT now()
     );
+    CREATE TABLE IF NOT EXISTS lifeos_finance (
+      account_id uuid PRIMARY KEY REFERENCES lifeos_accounts(id) ON DELETE CASCADE,
+      revision bigint NOT NULL, state jsonb NOT NULL
+    );
     ALTER TABLE lifeos_accounts ADD COLUMN IF NOT EXISTS protected_groq_key text;
     CREATE UNIQUE INDEX IF NOT EXISTS lifeos_single_import ON lifeos_accounts(imported) WHERE imported;
     CREATE TABLE IF NOT EXISTS lifeos_sessions (
@@ -189,6 +193,18 @@ app.MapPut("/api/workspace", async (Update update, HttpContext context, Cancella
     cmd.Parameters.AddWithValue(owner);
     var revision = await cmd.ExecuteScalarAsync(ct);
     return revision == null ? Results.Conflict() : Results.Ok(new { revision });
+}).RequireAuthorization();
+app.MapGet("/api/finance", async (HttpContext context, CancellationToken ct) =>
+{
+    var owner=Owner(context.User);
+    if (context.Request.Headers["X-Workspace"] != owner.ToString()) return Results.Conflict();
+    return await Finance.Read(source,owner,ct);
+}).RequireAuthorization();
+app.MapPut("/api/finance", async (FinanceUpdate input, HttpContext context, CancellationToken ct) =>
+{
+    var owner=Owner(context.User);
+    if (context.Request.Headers["X-Workspace"] != owner.ToString()) return Results.Conflict();
+    return await Finance.Write(source,owner,input,ct);
 }).RequireAuthorization();
 app.MapGet("/api/copilot/key", async (HttpContext context, IDataProtectionProvider protection,
     IConfiguration config, CancellationToken ct) =>

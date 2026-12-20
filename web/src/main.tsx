@@ -1,3 +1,4 @@
+import { Finance } from "./Finance";
 import { Copilot } from "./Copilot";
 import { Assistant } from "./Assistant";
 import { Dial, Schedule } from "./Schedule";
@@ -241,7 +242,7 @@ function backup(state: Workspace) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
-const pages = ["Today", "Planner", "Habits", "Journal", "Copilot"];
+const pages = ["Today", "Planner", "Habits", "Journal", "Finance", "Copilot"];
 function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
   const [status, report] = useState("PostgreSQL connected");
   const [store] = useState(() => persistence(snapshot, report));
@@ -627,33 +628,35 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
         </div>
       </header>
       <main>
-        <div className="row dates">
-          <div>
-            <I k="Planner" />
-            {new Date(date + "T12:00").toLocaleDateString("en-US", {
-              weekday: "long",
-              month: "long",
-              day: "numeric",
-            })}
-          </div>
-          <button aria-label="Previous day" onClick={() => shift(-1)}>
-            <I k="prev" w={15} />
-          </button>
-          <button aria-label="Next day" onClick={() => shift(1)}>
-            <I k="next" w={15} />
-          </button>
-          {date !== dateKey() && (
-            <button className="link" onClick={() => setDate(dateKey())}>
-              Today
+        {page !== "Finance" && (
+          <div className="row dates">
+            <div>
+              <I k="Planner" />
+              {new Date(date + "T12:00").toLocaleDateString("en-US", {
+                weekday: "long",
+                month: "long",
+                day: "numeric",
+              })}
+            </div>
+            <button aria-label="Previous day" onClick={() => shift(-1)}>
+              <I k="prev" w={15} />
             </button>
-          )}
-          <button className="askLife" onClick={() => open("Life assistant")}>
-            <I k="star" w={16} /> Ask Life OS
-          </button>
-          <small className="sample" role="status">
-            {status}
-          </small>
-        </div>
+            <button aria-label="Next day" onClick={() => shift(1)}>
+              <I k="next" w={15} />
+            </button>
+            {date !== dateKey() && (
+              <button className="link" onClick={() => setDate(dateKey())}>
+                Today
+              </button>
+            )}
+            <button className="askLife" onClick={() => open("Life assistant")}>
+              <I k="star" w={16} /> Ask Life OS
+            </button>
+            <small className="sample" role="status">
+              {status}
+            </small>
+          </div>
+        )}
         {failure && (
           <article role="alert">
             <b>
@@ -770,6 +773,8 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
             {(week || !list.length) && agenda}
             <Timer owner={snapshot.owner} />
           </>
+        ) : page === "Finance" ? (
+          <Finance owner={snapshot.owner} today={today} />
         ) : page === "Copilot" ? (
           <Copilot
             owner={snapshot.owner}
