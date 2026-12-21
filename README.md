@@ -2,6 +2,17 @@
 
 A local personal planner built with React, TypeScript, ASP.NET Core 10 and PostgreSQL. The garden rewards daily habits. The clock connects your schedule to the current time. Task classification runs in the browser.
 
+## Phase 12 · Life Analytics
+
+Start with v0.11.0. Stop the existing server and run `./Start.ps1 -Rebuild` with your usual database option. No schema migration or new app dependency is required. Open Analytics and select a period. Weeks begin on Monday. Partial periods compare the same number of elapsed dates where available. Completed months and years use full calendar periods.
+
+- Balance is logging coverage. Each day can contribute six points for completed tasks by scheduled date, a current habit target reached, completed-session focus minutes, flashcard attempts, a journal entry or mood, and sleep or a workout. Blank dates contribute zero. Historical coverage can change when records or habit targets change.
+- Select a bar, radar axis or heatmap cell to explore results. Use Widgets to show or hide panels. Settings travel with the account workspace. Hidden widgets do not filter reports.
+- Focus minutes follow the hour worked, while sessions follow completion dates. Peak hour measures logged time only. The workload reminder uses three days of four focus hours each within the selected period. It cannot assess burnout. Sleep correlation requires five paired days with varying observations.
+- Forecasts use the current 28-day milestone pace. Records use all saved history. Annual review groups achievements by month. Only recorded expenses in the selected currency count.
+- Local answers support common English questions. Groq runs only after an explicit AI action and receives the question plus current and prior statistics including sleep. Automatic context omits financial amounts, note bodies, task names and journal text. The locally generated PDF includes expense totals if available. Review it before sharing.
+- Run `npm test --prefix web` and `npm run build --prefix web`. To test the built dashboard, serve api/wwwroot on 127.0.0.1 port 5184 and run `python tests/analytics.py` with Playwright and Chromium. The test intercepts API traffic using synthetic fixtures.
+
 ## Phase 11 · Focus Studio
 
 Upgrade from the clean Phase 10 (0.10.0) source. Close older tabs, stop the running API and use `./Start.ps1 -Rebuild` from PowerShell. Preserve your existing database and launcher option. No database migration or audio download is needed.

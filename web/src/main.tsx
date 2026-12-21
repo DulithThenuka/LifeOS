@@ -1,3 +1,4 @@
+import { Analytics } from "./Analytics";
 import { FocusStudio, QuickFocus, useFocus } from "./FocusStudio";
 import { Brain } from "./Brain";
 import { Goals } from "./Goals";
@@ -42,6 +43,7 @@ import "./goals.css";
 import "./schedule.css";
 import "./brain.css";
 import "./focusStudio.css";
+import "./analytics.css";
 
 function I({ k, w = 18 }: { k: string; w?: number }) {
   return (
@@ -207,6 +209,7 @@ const pages = [
   "Notes",
   "Wellness",
   "Finance",
+  "Analytics",
   "Copilot",
 ];
 function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
@@ -599,7 +602,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
         </div>
       </header>
       <main>
-        {page !== "Finance" && (
+        {page !== "Finance" && page !== "Analytics" && (
           <div className="row dates">
             <div>
               <I k="Planner" />
@@ -750,6 +753,8 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
             {(week || !list.length) && agenda}
             <QuickFocus timer={timer} open={() => go("Focus")} />
           </>
+        ) : page === "Analytics" ? (
+          <Analytics status={status} db={db} patch={patch} today={today} owner={snapshot.owner} />
         ) : page === "Focus" ? (
           <FocusStudio
             db={db}
