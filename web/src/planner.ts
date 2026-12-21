@@ -33,6 +33,7 @@ export type Day = {
   dayNote?: string;
 };
 export type Workspace = {
+  preferences?: import("./shellLogic").Preferences;
   hiddenWidgets?: string[];
   focus?: import("./focusLogic").Studio;
   brain?: import("./knowledge").Library;

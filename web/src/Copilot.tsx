@@ -13,16 +13,17 @@ import { useVoice } from "./voice";
 import "./copilot.css";
 
 type Props = {
+  openSettings?:boolean;
   db: Workspace;
   date: string;
   owner: string;
   patch: (value: Partial<Workspace>) => void;
   select: (date: string) => void;
 };
-export function Copilot({ db, date, owner, patch, select }: Props) {
-  const [si, language] = useState(false),
+export function Copilot({ openSettings, db, date, owner, patch, select }: Props) {
+  const [si, language] = useState(db.preferences?.language==="si"),
     [cloud, enable] = useState(false),
-    [panel, settings] = useState(false);
+    [panel, settings] = useState(!!openSettings);
   const [keyStatus, status] = useState("checking"),
     [network, connection] = useState(""),
     [keyMessage, notice] = useState("");

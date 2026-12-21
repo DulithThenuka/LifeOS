@@ -617,3 +617,27 @@ import {reportPDF as analyticsPDF} from "./src/lifeReport.ts";
  assert.equal(pdf.indexOf("xref"),Number(pdf.split("startxref\n")[1].split("\n")[0]));
  console.log("Passed analytics calendar, sleep, midnight, currency, goal and PDF checks");
 }
+
+// Phase 13 · command search, reminders, preferences and layout.
+import * as shell13 from "./src/shellLogic.ts";
+{
+ const {widgets, order, reorder, search, notices, validPrefs}=shell13;
+ const base=order(["Notes","invalid","Notes"]);
+ assert.equal(base.length,widgets.length);
+ assert.equal(base[0],"Notes");
+ assert.equal(reorder(base,"Agenda","Notes")[0],"Agenda");
+ assert.equal(base[0],"Notes");
+ assert.equal(validPrefs({photo:"https://invalid.invalid/avatar"}),false);
+ assert.equal(validPrefs({read:["g1"],accent:"Berry"}),true);
+ const date="2026-12-21";
+ const db={habits:[],goals:[{id:"1",title:"Launch",due:"2026-12-24"}],
+ days:{[date]:{tasks:[{id:7,title:"Lab",time:null,star:true}],note:"server diary"}},
+ brain:{notes:[{id:"n",title:"Research",body:"routing",tags:""}],subjects:[],cards:[{due:date}]}};
+ assert.equal(search(db,"Routing")[0].id,"n");
+ assert.equal(search(db,"lab")[0].date,date);
+ assert.equal(search(db,"diary")[0].page,"Journal");
+ assert.equal(notices(db,date).length,3);
+ db.days[date].tasks[0].done=true;
+ assert.equal(notices(db,date).length,2);
+ console.log("Passed shell search, widget ordering, preferences and reminder rules");
+}

@@ -1,3 +1,8 @@
+import { Shell } from "./Shell";
+import { Settings } from "./Settings";
+import { Home } from "./Home";
+import { accents, type Hit, type Preferences } from "./shellLogic";
+import { blank, fresh } from "./knowledge";
 import { Analytics } from "./Analytics";
 import { FocusStudio, QuickFocus, useFocus } from "./FocusStudio";
 import { Brain } from "./Brain";
@@ -44,6 +49,7 @@ import "./schedule.css";
 import "./brain.css";
 import "./focusStudio.css";
 import "./analytics.css";
+import "./shell.css";
 
 function I({ k, w = 18 }: { k: string; w?: number }) {
   return (
@@ -199,19 +205,6 @@ function backup(state: Workspace) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
-const pages = [
-  "Today",
-  "Planner",
-  "Focus",
-  "Goals",
-  "Habits",
-  "Journal",
-  "Notes",
-  "Wellness",
-  "Finance",
-  "Analytics",
-  "Copilot",
-];
 function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
   const [status, report] = useState("PostgreSQL connected");
   const [store] = useState(() => persistence(snapshot, report));
@@ -553,64 +546,72 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
   useEffect(() => {
     document.body.classList.toggle("dark", db.dark);
   }, [db.dark]);
+  const preferences = db.preferences ?? {};
+  const accent = Object.hasOwn(accents, preferences.accent ?? "")
+    ? accents[preferences.accent!]
+    : accents.Iris;
+  const pref = (v: Partial<Preferences>) =>
+    patch({ preferences: { ...preferences, ...v } });
+  const [jumpId, remount] = useState(0);
+  function jump(h: Hit) {
+    target(h.id ?? "");
+    if (h.page === "Today") setDate(today);
+    else if (h.date && ["Planner", "Journal"].includes(h.page)) setDate(h.date);
+    if (h.page === "Planner" || h.page === "Today") view(false);
+    remount((n) => n + 1);
+    go(h.page);
+    window.scrollTo(0, 0);
+  }
+  const shared = { db, today, pref, jump, owner: snapshot.owner };
+  function create(k: string) {
+    if (k === "Add task") edit();
+    if (k === "New habit") open(k);
+    if (k === "Write in journal")
+      jump({ page: "Journal", name: k, date: today });
+    if (k === "New note") {
+      const lib = db.brain ?? blank();
+      const note = fresh(today);
+      patch({ brain: { ...lib, notes: [note, ...lib.notes] } });
+      jump({ page: "Notes", name: k, id: note.id });
+    }
+  }
   return (
-    <>
-      <header>
-        <div className="row shell">
-          <strong>
-            <I k="Habits" w={29} />
-            Life OS
-          </strong>
-          <nav>
-            {pages.map((p) => (
-              <button
-                key={p}
-                className={page === p ? "active" : ""}
-                onClick={() => {
-                  target("");
-                  go(p);
-                  if (p === "Today") {
-                    view(false);
-                    setDate(dateKey());
-                  }
-                }}
-              >
-                <I k={p} />
-                {p}
-              </button>
-            ))}
-          </nav>
-          <div className="actions">
-            <button
-              aria-label="Change theme"
-              onClick={() => patch({ dark: !db.dark })}
-            >
-              <I k={db.dark ? "sun" : "moon"} />
-            </button>
-            <button className="primary" onClick={() => edit()}>
-              <I k="add" />
-              Add task
-            </button>
-            <button
-              aria-label="Profile"
-              className="avatar"
-              onClick={() => open("Your space")}
-            >
-              {db.name[0]?.toUpperCase() || "Me"}
-            </button>
-          </div>
-        </div>
-      </header>
-      <main>
-        {page !== "Finance" && page !== "Analytics" && (
+    <div
+      className={
+        "osRoot" +
+        (preferences.collapsed ? " osCompact" : "") +
+        (preferences.reduce ? " osReduce" : "")
+      }
+      style={
+        {
+          "--brand": accent[0],
+          "--accent": accent[db.dark ? 1 : 0],
+        } as React.CSSProperties
+      }
+    >
+      <Shell
+        {...shared}
+        page={page}
+        create={create}
+        theme={() => patch({ dark: !db.dark })}
+        account={() => open("Your space")}
+        xp={g.xp}
+        stage={g.stage}
+        trophies={() => open("Trophy shelf")}
+      />
+      <main className="osMain" key={page}>
+        {page !== "Settings" && page !== "Finance" && page !== "Analytics" && (
           <div className="row dates">
             <div>
               <I k="Planner" />
-              {new Date(date + "T12:00").toLocaleDateString("en-US", {
-                weekday: "long",
-                month: "long",
-                day: "numeric",
-              })}
+              {new Date(date + "T12:00").toLocaleDateString(
+                preferences.language === "si" ? "si-LK" : "en-US",
+                {
+                  weekday: "long",
+                  month: "long",
+                  day: "numeric",
+                },
+              )}
             </div>
             <button aria-label="Previous day" onClick={() => shift(-1)}>
               <I k="prev" w={15} />
@@ -724,20 +725,28 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
                 : page}
           </h1>
         )}
-        {page === "Today" && schedule}
         {page === "Today" ? (
-          <section className="grid">
-            <div>
-              {habits}
-              {wellness}
-              <QuickFocus timer={timer} open={() => go("Focus")} />
-              {journal}
-            </div>
-            <div>
-              {waterCard}
-              {agenda}
-            </div>
-          </section>
+          <Home
+            {...shared}
+            parts={{
+              Habits: habits,
+              Agenda: agenda,
+              Garden: wellness,
+              Focus: <QuickFocus timer={timer} open={() => go("Focus")} />,
+              Journal: journal,
+              Water: waterCard,
+              Schedule: schedule,
+            }}
+          />
+        ) : page === "Settings" ? (
+          <Settings
+            {...shared}
+            username={snapshot.username}
+            status={status}
+            revision={store.revision}
+            patch={patch}
+            account={() => open("Your space")}
+          />
         ) : page === "Habits" ? (
           <>
             {date > today && <p>Habit logging opens on the selected day.</p>}
@@ -754,7 +763,13 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
             <QuickFocus timer={timer} open={() => go("Focus")} />
           </>
         ) : page === "Analytics" ? (
-          <Analytics status={status} db={db} patch={patch} today={today} owner={snapshot.owner} />
+          <Analytics
+            status={status}
+            db={db}
+            patch={patch}
+            today={today}
+            owner={snapshot.owner}
+          />
         ) : page === "Focus" ? (
           <FocusStudio
             db={db}
@@ -773,6 +788,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
           />
         ) : page === "Notes" ? (
           <Brain
+            key={jumpId}
             initialId={destination}
             db={db}
             today={today}
@@ -787,6 +803,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
           />
         ) : page === "Goals" ? (
           <Goals
+            key={jumpId}
             initialId={destination}
             db={db}
             today={today}
@@ -812,6 +829,8 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
           <Finance owner={snapshot.owner} today={today} />
         ) : page === "Copilot" ? (
           <Copilot
+            key={jumpId}
+            openSettings={destination === "settings"}
             owner={snapshot.owner}
             db={db}
             patch={patch}
@@ -1015,7 +1034,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
           )}
         </Modal>
       )}
-    </>
+    </div>
   );
 }
 const root = createRoot(document.getElementById("root")!);
@@ -1173,6 +1192,12 @@ window.addEventListener("storage", (e) => {
 window.addEventListener("pageshow", (e) => {
   if (e.persisted) location.reload();
 });
+root.render(
+  <main aria-label="Loading Life OS">
+    <div className="osSkeleton" />
+    <div className="osSkeleton" />
+  </main>,
+);
 load()
   .then((snapshot) => root.render(<App snapshot={snapshot} />))
   .catch((e) =>
@@ -1182,8 +1207,11 @@ load()
       ) : (
         <main>
           <article>
-            <h2>Couldn’t load Life OS</h2>
-            <p>Check the API and database.</p>
+            <img src="/life192.png" width="64" alt="Life OS" />
+            <h2>Life OS is offline</h2>
+            <p>
+              Reconnect to your Life OS server to access your private workspace.
+            </p>
             <button className="primary" onClick={() => location.reload()}>
               Retry
             </button>

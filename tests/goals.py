@@ -66,7 +66,7 @@ with sync_playwright() as pw:
         assert p.evaluate("document.documentElement.scrollWidth<=innerWidth"),name
     click("Timeline")
     p.locator(".gLink").first.click()
-    p.locator("nav .active").filter(has_text="Planner").wait_for()
+    p.locator("nav .active:visible").filter(has_text="Planner").wait_for()
     other=register()
     other.get_by_role("button",name="Goals",exact=True).click()
     other.get_by_text("Create your first goal").wait_for()

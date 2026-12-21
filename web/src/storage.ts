@@ -55,6 +55,7 @@ export function persistence(snapshot: Snapshot, report: (msg: string) => void) {
     if (!paused) report("Saved to PostgreSQL");
   }
   return {
+    revision: () => revision,
     initial: snapshot.state ?? {
       ...initial(),
       name: snapshot.username.slice(0, 24),
