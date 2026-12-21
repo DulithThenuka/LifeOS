@@ -2,6 +2,7 @@ export const kinds = ["Focus", "Personal", "Wellness"] as const;
 export type Kind = (typeof kinds)[number];
 export type Label = { id: number; title: string; kind: Kind };
 export type Task = Label & {
+  noteId?: string;
   milestone?: {
     goal: string;
     project: string;
@@ -32,6 +33,7 @@ export type Day = {
   dayNote?: string;
 };
 export type Workspace = {
+  brain?: import("./knowledge").Library;
   goals?: import("./goalLogic").Goal[];
   conversation?: {
     q: string;

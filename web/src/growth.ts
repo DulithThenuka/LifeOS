@@ -1,3 +1,4 @@
+import { studyXP } from "./knowledge.ts";
 import { goalXP } from "./goalLogic.ts";
 import type { Workspace } from "./planner";
 export const periods = ["Morning", "Afternoon", "Dusk", "Night"];
@@ -48,7 +49,7 @@ export function growth(db: Workspace, today: string) {
     (s, d) => s + db.days[d].tasks.filter((t) => t.done).length,
     0,
   );
-  const xp = count * 25 + goalXP(db,today),
+  const xp = count * 25 + goalXP(db, today) + studyXP(db.brain, today),
     level = 1 + Math.floor(xp / 100);
   const badges = [
     ["First bloom", "Complete one habit", count, 1],

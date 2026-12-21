@@ -2,6 +2,24 @@
 
 A local personal planner built with React, TypeScript, ASP.NET Core 10 and PostgreSQL. The garden rewards daily habits. The clock connects your schedule to the current time. Task classification runs in the browser.
 
+## Phase 10 · Second Brain
+
+Start with version 0.9.0. Close older tabs, stop the old server and run `./Start.ps1 -Rebuild` in PowerShell. Keep the existing database and launcher option. No schema migration is needed. Notes, subjects, links, review history and cards live in the account's versioned JSON workspace. They are included in JSON exports. The existing 5 MB request limit covers the whole workspace. Use text notes up to 50,000 characters each and wait for the save indicator before closing.
+
+### Notes and links
+
+- Select Notes, then create a note or add three example networking notes. Set a notebook path such as `University / Networks / Routing`. Folders are derived from paths and disappear when empty. Use search for titles, body, subjects, paths and tags.
+- Markdown is the saved format. Rich text supports bold, italic and plain-text paste. Read & check renders simple headings, quotes, bullets, basic emphasis, inline code, fenced code with token highlighting, and interactive `- [ ]` items. Raw HTML is displayed as text.
+- Link notes through Links for stable references across renames. A `[[Title]]` reference follows the current title, so use unique titles and update the text when renaming. The Graph shows note links. Drag nodes or the background and use the zoom controls. Layout changes last until you leave the graph.
+- In Details, choose a goal or create a revision task. The first available slot between 08:00 and 22:00 is used. A full day leaves the task unscheduled. Follow the task from Links to Planner. Removing a note detaches its tasks and removes its study cards and associated XP.
+
+### Study and privacy
+
+- Select text, then open AI and choose Explain selection. Ask notes ranks excerpts locally by matching words across the library. Review the Groq preview before sending. Ask Groq submits the selected request and up to 2,900 characters through the existing assistant even if Copilot chat is disabled. Existing chat features may share task titles when enabled. Avoid sensitive material.
+- English and Sinhala model responses use the configured Groq key. The local fallback provides original-language extracts, keyword suggestions and card templates. Format a note as `Term: definition` for local generation. Review generated text before adding it. Each card draft line uses `Question | Answer`.
+- Add a subject in Details. In Study, set an exam date, filter by subject and review due cards. Again returns a card to the queue. Successful intervals are 1, 3, 7, 14, 30 and 60 days. Each correct card earns 5 XP once per day. Statistics and XP use the last 500 attempts per card. Practice quizzes are self-scored.
+- Verify with `npm test --prefix web`, `npm run build --prefix web` and `dotnet build LifeOS.slnx -c Release`. With an isolated disposable database, API on port 5184 and Playwright Chromium, run `python tests/brain.py`. The test creates accounts and simulates the cloud response.
+
 ## Phase 09 · Goals and projects
 
 Start from the merged 0.8.0 source. Close old tabs, stop the old API, and run `./Start.ps1 -Rebuild` in PowerShell. Keep using `-UseInstalledPostgres` if you previously used that option. Goals and milestones are optional fields in the existing per-account workspace. No database reset or new API key is needed. Workspace JSON exports include goals and milestones.

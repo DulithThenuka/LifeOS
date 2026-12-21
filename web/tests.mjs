@@ -479,3 +479,68 @@ import {
     "Passed goal scheduling, full-day fallback, XP reversal, reviews and AI parsing",
   );
 }
+
+import {
+  blank,
+  fresh as newNote,
+  targets,
+  related,
+  localDeck,
+  grade,
+  studyXP,
+  passages,
+  revision,
+} from "./src/knowledge.ts";
+{
+  const today = "2026-12-21";
+  const a = {
+    ...newNote(today),
+    title: "Layers",
+    body: "DNS: Name resolution\n[[Transport]]",
+    tags: "study",
+  };
+  const b = {
+    ...newNote(today),
+    title: "Transport",
+    body: "TCP guarantees ordering.",
+    tags: "study",
+  };
+  assert.deepEqual(targets(a, [a, b]), [b]);
+  assert.deepEqual(related(b, [a, b]), [a]);
+  assert.equal(
+    passages([a, b], "guarantees"),
+    "Transport: TCP guarantees ordering.",
+  );
+  assert.equal(passages([a, b], "missing"), "");
+  assert.deepEqual(localDeck(a), [{ q: "DNS", a: "Name resolution" }]);
+  const card = {
+    id: "1",
+    note: a.id,
+    q: "DNS",
+    a: "Name resolution",
+    due: today,
+    stage: 0,
+    reviews: [],
+  };
+  const once = grade(card, true, today);
+  assert.equal(once.due, "2026-12-22");
+  assert.equal(grade(once, true, once.due).due, "2026-12-25");
+  assert.equal(grade(once, false, once.due).stage, 0);
+  assert.equal(
+    studyXP({ ...blank(), cards: [grade(once, true, today)] }, today),
+    5,
+  );
+  const session = revision(
+    { days: { [today]: { tasks: [{ time: 480, min: 60 }] } } },
+    a,
+    today,
+    "Study DNS",
+    30,
+    new Date(today + "T07:30"),
+  )[today].tasks.at(-1);
+  assert.equal(session.time, 540);
+  assert.equal(session.noteId, a.id);
+  console.log(
+    "Passed study intervals, note links, retrieval, flashcards, XP and revision scheduling",
+  );
+}
