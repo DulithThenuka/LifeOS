@@ -1,0 +1,348 @@
+@media (max-width: 1450px) {
+  header .shell nav button {
+    padding: 10px 7px;
+    gap: 4px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 1210px) {
+  header .shell {
+    flex-wrap: wrap;
+    padding: 10px 0;
+  }
+  header .shell nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    gap: 0;
+  }
+}
+@media (max-width: 640px) {
+  header .shell nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  header .shell nav button {
+    font-size: 12px;
+    flex-direction: row;
+    padding: 8px 0;
+    gap: 4px;
+  }
+}
+.goals {
+  padding-bottom: 70px;
+  overflow-wrap: anywhere;
+}
+.gBar,
+.gTabs,
+.gItem {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.gBar {
+  justify-content: space-between;
+  margin: 18px 0;
+}
+.gBar h2 {
+  margin-right: auto;
+}
+.gBar select,
+.gItem select {
+  width: auto;
+  max-width: min(100%, 300px);
+  margin: 0;
+  padding: 9px;
+  background: var(--card);
+}
+.gTabs {
+  gap: 4px;
+}
+.gHero,
+.gVision button {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  background: linear-gradient(108deg, var(--soft), #fdf1e3 66%, #d7e8fb);
+}
+.dark .gHero,
+.dark .gVision button {
+  background: linear-gradient(115deg, #383356, #453e62, #614d70);
+}
+.summit {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 49%;
+  mask-image: linear-gradient(90deg, transparent, #000 21%);
+  pointer-events: none;
+}
+.s1 {
+  filter: hue-rotate(-74deg);
+}
+.s2 {
+  filter: hue-rotate(87deg);
+}
+.gHero > div {
+  position: relative;
+  padding: 42px;
+  width: 58%;
+}
+.gHero small,
+.gVision small,
+.gItem small {
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 1.6px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.gHero h2 {
+  font: clamp(31px, 3.6vw, 50px) / 1.08 Georgia;
+  letter-spacing: -1.7px;
+  margin: 15px 0;
+}
+.goals p {
+  color: var(--muted);
+  line-height: 1.55;
+  margin: 12px 0;
+}
+.gHero p {
+  color: var(--ink);
+  margin-bottom: 18px;
+}
+.gHero b {
+  font-size: 13px;
+}
+.gMeter {
+  max-width: 390px;
+  background: #ffffff99;
+  height: 9px;
+  border-radius: 10px;
+  margin: 20px 0 10px;
+}
+.gMeter i,
+.gChart i {
+  background: linear-gradient(100deg, #7160bf, #a18de8);
+  border-radius: 8px;
+  display: block;
+  transition: width 0.5s;
+}
+.gBoard,
+.gVision {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+.gBoard section {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  min-height: 190px;
+  padding: 18px;
+  background: color-mix(in srgb, var(--accent) 6%, var(--card));
+}
+.gBoard section:nth-child(2) {
+  background: color-mix(in srgb, #efab59 12%, var(--card));
+}
+.gBoard section:nth-child(3) {
+  background: color-mix(in srgb, #50bf91 12%, var(--card));
+}
+.gItem,
+.gTimeline,
+.gReview {
+  background: var(--card);
+  padding: 20px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  margin: 0;
+}
+.gItem > div {
+  flex: 1;
+  min-width: 0;
+}
+.gItem b {
+  display: block;
+  margin: 5px 0;
+}
+.gItem select {
+  font-size: 13px;
+}
+.gCheck {
+  color: var(--accent);
+  font-size: 23px;
+  background: var(--soft);
+  width: 38px;
+  height: 38px;
+  border-radius: 100%;
+  z-index: 1;
+}
+.lane2 .gCheck {
+  background: #d1f2e4;
+  color: #156242;
+}
+.lane1 .gCheck {
+  background: #ffebcb;
+  color: #784713;
+}
+.gLink {
+  color: var(--muted);
+  font-size: 13px;
+  padding: 3px 0;
+  font-weight: 400;
+}
+.gTimeline .gItem {
+  border: none;
+  position: relative;
+  padding: 15px 4px;
+  gap: 20px;
+}
+.gTimeline .gItem:not(:last-child):before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 22px;
+  height: 100%;
+  border-left: 2px dashed var(--line);
+}
+.gBoard .gItem {
+  margin-top: 15px;
+  cursor: grab;
+  align-items: start;
+  padding: 15px;
+}
+.gBoard .gItem select {
+  width: 100%;
+}
+.gVision button {
+  display: block;
+  text-align: left;
+  padding: 28px 24px 185px;
+  align-self: stretch;
+  color: var(--ink);
+}
+.gVision h2 {
+  margin-top: 12px;
+}
+.gVision .summit {
+  width: 100%;
+  height: 175px;
+  mask-image: none;
+}
+.gChart {
+  display: flex;
+  align-items: end;
+  gap: 1%;
+  height: 160px;
+  margin-top: 16px;
+}
+.gChart div {
+  flex: 1;
+  text-align: center;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+.gChart i {
+  max-width: 56px;
+  margin: 6px auto;
+}
+.gChart span {
+  display: block;
+  height: 14px;
+}
+.gParty {
+  position: fixed;
+  top: 21%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 20px 32px;
+  background: #413476;
+  color: white;
+  border-radius: 25px;
+  z-index: 15;
+  pointer-events: none;
+  box-shadow: 0 12px 48px #46318b55;
+  text-align: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gParty {
+    animation: gCelebrate 0.55s ease-out;
+  }
+  @keyframes gCelebrate {
+    from {
+      opacity: 0;
+      transform: translate(-50%, 42px) scale(0.75);
+    }
+    70% {
+      transform: translate(-50%, -8px) scale(1.08);
+    }
+  }
+}
+.goals dialog {
+  max-height: 90dvh;
+  width: min(94%, 510px);
+}
+.goals dialog .gBar {
+  margin: 0;
+}
+.goals dialog label {
+  margin-top: 12px;
+}
+.goals dialog .two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 850px) {
+  .gBoard,
+  .gVision {
+    grid-template-columns: 1fr;
+  }
+  .gHero > div {
+    width: 100%;
+    padding: 25px 24px 175px;
+  }
+  .gHero .summit {
+    width: 100%;
+    height: 170px;
+    object-position: bottom right;
+  }
+  .gBoard section {
+    min-height: 100px;
+  }
+  .gTimeline {
+    padding: 10px;
+  }
+  .gTimeline .gItem select {
+    width: calc(100% - 58px);
+    margin-left: 58px;
+  }
+  .gTimeline .gItem {
+    gap: 8px 20px;
+  }
+  .gBar select {
+    max-width: 100%;
+  }
+  .gTabs button {
+    font-size: 13px;
+    padding: 9px 6px;
+  }
+  .goals dialog {
+    padding: 18px;
+  }
+}
+.gMeter i {
+  height: 100%;
+}
+.gItem .gProject {
+  padding: 3px 0;
+  text-align: left;
+  justify-content: start;
+  max-width: 100%;
+}
+.gItem .gProject small {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.gVision button {
+  padding-bottom: 200px;
+}

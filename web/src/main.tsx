@@ -1,3 +1,5 @@
+import { Goals } from "./Goals";
+import { recordDates } from "./goalLogic";
 import { Wellness } from "./Wellness";
 import { changeHabit, minutesFor } from "./wellbeing";
 import { Finance } from "./Finance";
@@ -34,6 +36,7 @@ import {
 import { load, persistence } from "./storage";
 import "./style.css";
 import "./garden.css";
+import "./goals.css";
 import "./schedule.css";
 
 function I({ k, w = 18 }: { k: string; w?: number }) {
@@ -247,6 +250,7 @@ function backup(state: Workspace) {
 const pages = [
   "Today",
   "Planner",
+  "Goals",
   "Habits",
   "Journal",
   "Wellness",
@@ -265,6 +269,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
   const close = () => open("");
   const patch = (change: Partial<Workspace>) => {
     const next = { ...db, ...change };
+    if (change.days) next.days = recordDates(db.days, change.days, dateKey());
     setDb(next);
     store.write(next);
   };
@@ -369,7 +374,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
     if (g.xp > prev.xp || unlocked.length)
       flash(
         [
-          g.xp > prev.xp ? "+25 XP" : "",
+          g.xp > prev.xp ? "+" + (g.xp - prev.xp) + " XP" : "",
           g.level > prev.level ? "Level " + g.level + " · " + g.stage : "",
           ...unlocked.map((b) => "Trophy · " + b[0]),
         ]
@@ -784,6 +789,19 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
             {(week || !list.length) && agenda}
             <Timer owner={snapshot.owner} />
           </>
+        ) : page === "Goals" ? (
+          <Goals
+            db={db}
+            today={today}
+            date={date}
+            owner={snapshot.owner}
+            patch={patch}
+            planner={(d) => {
+              setDate(d);
+              view(false);
+              go("Planner");
+            }}
+          />
         ) : page === "Wellness" ? (
           <Wellness
             db={db}

@@ -418,3 +418,64 @@ import {
     "Passed overnight sleep, missing readings, workout and XP reversal, weekly data, local model and prompt isolation",
   );
 }
+
+import {
+  cards,
+  daysUntil,
+  goalXP,
+  parseSteps,
+  recordDates,
+  report,
+  schedule as planMilestones,
+} from "./src/goalLogic.ts";
+{
+  const d = "2028-02-29",
+    goal = { id: "a" },
+    now = new Date(d + "T08:01");
+  const db = {
+    goals: [goal],
+    days: { [d]: { tasks: [{ id: 1, time: 480, min: 45, fixed: true }] } },
+  };
+  const step = { title: "Prototype", day: d, min: 30 };
+  const days = planMilestones(db, goal, "Studio", [step, step], now);
+  assert.deepEqual(
+    days[d].tasks.map((t) => t.time),
+    [480, 525, 555],
+  );
+  assert.equal(db.days[d].tasks.length, 1);
+  assert.equal(
+    planMilestones(db, goal, "Studio", [step], new Date(d + "T21:50"))[d]
+      .tasks[1].time,
+    null,
+  );
+  const change = (days, i, done) =>
+    recordDates(
+      days,
+      {
+        [d]: {
+          tasks: days[d].tasks.map((t, j) => (i === j ? { ...t, done } : t)),
+        },
+      },
+      d,
+    );
+  const first = change(days, 1, true),
+    both = change(first, 2, true);
+  assert.equal(goalXP({ ...db, days: first }, d), 10);
+  assert.equal(goalXP({ ...db, days: both }, d), 70);
+  assert.equal(goalXP({ ...db, days: both }, "2028-02-28"), 0);
+  assert.equal(goalXP({ ...db, days: change(both, 2, false) }, d), 10);
+  const list = cards({ ...db, days: both });
+  assert.equal(report(list, d, true).length, 29);
+  assert.equal(
+    report(list, d, false).reduce((a, r) => a + r.done, 0),
+    2,
+  );
+  assert.equal(daysUntil(d, "2028-03-01"), 1);
+  assert.deepEqual(parseSteps("1. Draft\n2. Publish\n- Draft"), [
+    "Draft",
+    "Publish",
+  ]);
+  console.log(
+    "Passed goal scheduling, full-day fallback, XP reversal, reviews and AI parsing",
+  );
+}

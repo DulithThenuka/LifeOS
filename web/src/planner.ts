@@ -2,6 +2,12 @@ export const kinds = ["Focus", "Personal", "Wellness"] as const;
 export type Kind = (typeof kinds)[number];
 export type Label = { id: number; title: string; kind: Kind };
 export type Task = Label & {
+  milestone?: {
+    goal: string;
+    project: string;
+    doing: boolean;
+    completed?: string;
+  };
   min: number;
   time: number | null;
   done?: boolean;
@@ -26,6 +32,7 @@ export type Day = {
   dayNote?: string;
 };
 export type Workspace = {
+  goals?: import("./goalLogic").Goal[];
   conversation?: {
     q: string;
     a: string;

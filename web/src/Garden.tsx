@@ -260,8 +260,8 @@ export function Trophies({ g }: { g: Progress }) {
         {g.count} blooms · {g.xp} XP · Best streak {g.best} days
       </p>
       <small>
-        Each daily habit goal earns 25 XP. Every 100 XP grows your tree by one
-        level. Undoing a goal removes its credit.
+        Habit goals earn 25 XP, milestones 10 XP and finished goals 50 XP. Every
+        100 XP grows your tree by one level. Undoing a goal removes its credit.
       </small>
       <div className="awards">
         {g.badges.map(([name, desc, value, target]) => (
