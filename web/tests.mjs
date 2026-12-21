@@ -586,3 +586,34 @@ import * as focusClock from "./src/focusLogic.ts";
     "Passed focus boundaries, pause/resume, break rotation, single rewards, streaks and midnight allocation",
   );
 }
+
+// Phase 12 · compare calendar periods and preserve units across modules.
+import * as analytics12 from "./src/trends.ts";
+import {reportPDF as analyticsPDF} from "./src/lifeReport.ts";
+{
+ const {range, indexDays, totals, outlook}=analytics12;
+ const day="2026-12-21";
+ assert.equal(range("2024-02-01","Year",day).length,366);
+ assert.equal(range("2024-02-01","Month",day).length,29);
+ assert.deepEqual(range(day,"Week",day,true),["2026-12-14"]);
+ assert.equal(range(day,"Month",day,true).length,21);
+ const db={habits:[{id:1,target:1}],goals:[{id:"g"}],days:{[day]:{
+ values:{1:1},note:"",mood:"",tasks:[{done:true,milestone:{goal:"g",completed:day}},{milestone:{goal:"g"}}],
+ wellbeing:{workouts:[],sleep:{bed:1380,wake:420}}}},
+ focus:{history:[{day,interruptions:0,buckets:[{day:"2026-12-20",hour:23,ms:600000},{day,hour:0,ms:900000}]}]}};
+ const money={wallets:[{id:"a",currency:"LKR"},{id:"b",currency:"USD"}],entries:[{wallet:"a",date:day,amount:125,kind:"Expense"},{wallet:"b",date:day,amount:400,kind:"Expense"}]};
+ const {get}=indexDays(db,money,"LKR");
+ const s=totals([get(day)],1);
+ assert.equal(s.spent,125);
+ assert.equal(s.focus,15);
+ assert.equal(s.sleep,480);
+ assert.equal(s.balance,67);
+ assert.equal(s.peak,0);
+ assert.equal(s.correlation,null);
+ assert.equal(get("2026-12-20").focus,10);
+ assert.equal(outlook(db,day)[0].eta,"2027-01-18");
+ assert.equal(totals([1,2,3,4,5].map(n=>({...get(day),focus:n,sleep:400+n})),1).correlation,1);
+ const pdf=analyticsPDF(day,day,s,s,"LKR");
+ assert.equal(pdf.indexOf("xref"),Number(pdf.split("startxref\n")[1].split("\n")[0]));
+ console.log("Passed analytics calendar, sleep, midnight, currency, goal and PDF checks");
+}
