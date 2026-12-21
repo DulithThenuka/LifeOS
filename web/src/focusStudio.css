@@ -1,0 +1,591 @@
+header .shell nav button {
+  font-size: 13px;
+  padding: 10px 7px;
+  gap: 5px;
+}
+@media (max-width: 1340px) {
+  header .shell {
+    flex-wrap: wrap;
+    padding: 10px 0;
+  }
+  header .shell nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    gap: 0;
+  }
+}
+@media (max-width: 900px) {
+  header .shell nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  header .shell nav button {
+    padding: 7px 0;
+    flex-direction: row;
+  }
+}
+@media (max-width: 520px) {
+  header .shell nav button {
+    flex-direction: column;
+    gap: 3px;
+    font-size: 11px;
+  }
+}
+.fsOpen {
+  color: var(--accent);
+  padding: 4px 0;
+  font-size: 12px;
+}
+.fsStudio {
+  margin: 24px 0 60px;
+  overflow-wrap: anywhere;
+}
+.fsTop,
+.fsInsights {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 20px;
+}
+.fsScene {
+  border-radius: 26px;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 500px;
+  padding: 20px;
+  color: #30294f;
+  background: #bcb4e8;
+}
+.fsLandscape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.fsStrip,
+.fsBottom,
+.fsModes,
+.fsRow,
+.fsControls,
+.fsSound > div,
+.fsLinks,
+.fsRecord {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.fsStrip,
+.fsBottom {
+  width: 100%;
+  justify-content: space-between;
+}
+.fsModes,
+.fsExpand {
+  border-radius: 16px;
+  background: #ffffffe0;
+  padding: 4px;
+}
+.fsExpand {
+  width: 40px;
+  height: 40px;
+  font-size: 23px;
+}
+.fsModes button {
+  font-size: 13px;
+  padding: 9px 14px;
+}
+.fsModes button:disabled {
+  opacity: 0.65;
+}
+.fsModes button.current {
+  background: #6853b1;
+  color: white;
+  opacity: 1;
+}
+.fsFace {
+  position: relative;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%;
+  width: min(91%, 334px);
+  aspect-ratio: 1;
+  margin: 18px 0;
+  background: linear-gradient(150deg, #fffcf6f7, #f5efffe8);
+  box-shadow:
+    0 15px 60px #29174940,
+    inset 0 0 0 1px #ffffff99;
+}
+.fsFace svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  pointer-events: none;
+}
+.fsFace small {
+  color: #635496;
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: 700;
+}
+.fsFace b {
+  font: normal clamp(48px, 5vw, 68px) / 1.13 Georgia;
+  letter-spacing: -3px;
+  font-variant-numeric: tabular-nums;
+}
+.fsFace span {
+  font-size: 14px;
+  max-width: 65%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fsControls {
+  margin-top: 15px;
+}
+.fsControls button {
+  font-size: 13px;
+  padding: 10px 17px;
+  border-radius: 25px;
+}
+.fsControls button + button {
+  background: white;
+  padding: 0;
+  font-size: 20px;
+  width: 36px;
+  height: 36px;
+  color: #6754a5;
+}
+.fsBottom {
+  color: #fff;
+  font-size: 13px;
+  min-height: 38px;
+  text-shadow: 0 1px 4px #211939;
+}
+.fsBottom button {
+  background: #251f50aa;
+  border: 1px solid #ffffff59;
+  color: white;
+  border-radius: 20px;
+  font-size: 13px;
+}
+.fsSettings {
+  padding: 22px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  min-width: 0;
+}
+.fsStudio details {
+  margin: 15px 0;
+}
+.fsStudio summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 14px;
+}
+.fsStudio form {
+  margin: 12px 0;
+}
+.fsStudio form label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 3px 0;
+}
+.fsStudio form input {
+  width: 86px;
+  margin: 0;
+}
+.fsStudio form button {
+  margin: 10px 0;
+  width: 100%;
+}
+.fsStudio fieldset {
+  padding: 0;
+  border: none;
+  margin: 0;
+  min-width: 0;
+}
+.fsStudio fieldset label {
+  margin: 0 0 13px;
+  min-width: 0;
+}
+.fsStudio input,
+.fsStudio select {
+  font-size: 14px;
+  padding: 10px;
+  border-radius: 11px;
+  margin-top: 5px;
+  min-width: 0;
+}
+.fsPair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.fsLinks {
+  flex-wrap: wrap;
+}
+.fsLinks button {
+  font-size: 12px;
+  padding: 5px;
+  color: var(--accent);
+}
+.fsSettings h3 {
+  font-size: 14px;
+  margin: 10px 0;
+}
+.fsSound > div {
+  justify-content: space-between;
+  background: var(--bg);
+  border-radius: 12px;
+  padding: 4px;
+  gap: 0;
+}
+.fsSound button {
+  font-size: 13px;
+  padding: 8px 9px;
+}
+.fsSound button[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--accent);
+  box-shadow: 0 2px 6px #37257116;
+}
+.fsSound input {
+  margin: 14px 0 0;
+  padding: 0;
+  accent-color: var(--accent);
+  height: 17px;
+  cursor: pointer;
+}
+.fsStats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  margin: 18px 0 0;
+}
+.fsStats > div {
+  border-radius: 17px;
+  padding: 19px 22px;
+  background: var(--soft);
+}
+.fsStats > div:nth-child(2) {
+  background: color-mix(in srgb, #6ad4af 22%, var(--card));
+}
+.fsStats > div:nth-child(3) {
+  background: color-mix(in srgb, #efa87b 22%, var(--card));
+}
+.fsStats > div:nth-child(4) {
+  background: color-mix(in srgb, #8abcec 25%, var(--card));
+}
+.fsStats > div:nth-child(5) {
+  background: color-mix(in srgb, #e699b8 20%, var(--card));
+}
+.fsStats b {
+  display: block;
+  font: normal 28px Georgia;
+  letter-spacing: -0.7px;
+  margin-top: 5px;
+}
+.fsStudio p {
+  margin: 12px 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+.fsInsights article {
+  min-width: 0;
+}
+.fsRow h2 {
+  margin-right: auto;
+}
+.fsScroll {
+  overflow: auto;
+  padding: 5px 0;
+}
+.fsMap {
+  display: grid;
+  grid-template-columns: 38px repeat(24, minmax(0, 1fr));
+  gap: 4px;
+  min-width: 505px;
+  align-items: center;
+}
+.fsMap button {
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+}
+.fsMap button:focus,
+.fsMap button:hover {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+.fsMap small {
+  font-size: 11px;
+}
+.fsAdvice {
+  background: linear-gradient(140deg, var(--soft), var(--card));
+}
+.fsRecord {
+  border-top: 1px solid var(--line);
+  padding: 15px 0;
+  gap: 20px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.fsRecord > div:first-child {
+  margin-right: auto;
+  min-width: 120px;
+}
+.fsRecord small {
+  display: block;
+  margin-top: 5px;
+}
+.fsRecord > b {
+  color: var(--accent);
+}
+.fsFull {
+  position: fixed;
+  background: #282649;
+  inset: 0;
+  z-index: 70;
+  margin: 0;
+  overflow: auto;
+}
+.fsFull .fsTop {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  gap: 0;
+}
+.fsFull .fsScene {
+  flex: 1;
+  border-radius: 0;
+  padding: clamp(16px, 3vw, 45px);
+  min-height: 420px;
+}
+.fsFull .fsFace {
+  width: min(86%, 52vh, 500px);
+}
+.fsFull .fsFace b {
+  font-size: min(10vh, 14vw);
+}
+.fsFull .fsStats,
+.fsFull .fsInsights,
+.fsFull .fsHistory,
+.fsFull .fsSettings > :not(.fsSound) {
+  display: none;
+}
+.fsFull .fsSettings {
+  border: none;
+  background: #262953;
+  border-radius: 0;
+  padding: 10px 20px;
+}
+.fsFull .fsSound {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  max-width: 530px;
+  margin: auto;
+}
+.fsFull .fsSound input {
+  margin: 0;
+}
+@media (max-width: 1000px) {
+  .fsTop,
+  .fsInsights {
+    grid-template-columns: 1fr;
+  }
+  .fsSettings {
+    padding: 20px;
+  }
+  .fsStats > div {
+    padding: 16px;
+  }
+  .fsStats b {
+    font-size: 24px;
+  }
+  .fsInsights {
+    gap: 0;
+  }
+}
+@media (max-width: 640px) {
+  .fsStudio {
+    margin-top: 15px;
+  }
+  .fsFull {
+    margin: 0;
+  }
+  .fsScene {
+    min-height: 410px;
+    padding: 12px;
+  }
+  .fsModes button {
+    padding: 8px;
+    font-size: 12px;
+  }
+  .fsModes {
+    gap: 0;
+  }
+  .fsExpand {
+    width: 33px;
+    height: 33px;
+  }
+  .fsFace {
+    width: min(96%, 300px);
+  }
+  .fsFace small {
+    font-size: 10px;
+  }
+  .fsFace span,
+  .fsBottom,
+  .fsBottom button {
+    font-size: 12px;
+  }
+  .fsControls {
+    margin-top: 9px;
+  }
+  .fsControls button {
+    padding: 8px 12px;
+  }
+  .fsStats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .fsStats > div:last-child {
+    grid-column: 1/-1;
+  }
+  .fsRow {
+    flex-wrap: wrap;
+  }
+  .fsStudio article {
+    padding: 16px;
+  }
+  .fsRow h2 {
+    font-size: 22px;
+  }
+  .fsRecord {
+    gap: 9px;
+  }
+  .fsFull .fsSound {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+  .fsFull .fsSound input {
+    max-width: 210px;
+  }
+  .fsFull .fsFace {
+    min-width: 235px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fsArc {
+    transition: stroke-dashoffset 1s linear;
+  }
+  .fsCloud {
+    animation: fsDrift 28s ease-in-out infinite alternate;
+  }
+  .fsRipples {
+    animation: fsDrift 6s ease-in-out infinite alternate;
+  }
+  .fsBloom {
+    animation: fsSway 3s ease-in-out infinite alternate;
+  }
+  .fsStar {
+    animation: fsGlow 3s ease infinite alternate;
+  }
+  .fsSpark {
+    animation: fsFloat 5s ease infinite alternate;
+  }
+  @keyframes fsDrift {
+    to {
+      transform: translateX(27px);
+    }
+  }
+  @keyframes fsSway {
+    from {
+      transform: rotate(-6deg);
+    }
+    to {
+      transform: rotate(6deg);
+    }
+  }
+  @keyframes fsGlow {
+    from {
+      opacity: 0.12;
+    }
+    to {
+      opacity: 0.8;
+    }
+  }
+  @keyframes fsFloat {
+    from {
+      opacity: 0.1;
+    }
+    to {
+      opacity: 0.94;
+      transform: translate(9px, -25px);
+    }
+  }
+}
+.fsFull .fsSound > div {
+  flex: none;
+  width: 244px;
+}
+.fsFull .fsSound input {
+  flex: 1;
+  min-width: 105px;
+}
+.fsFull .fsSound button {
+  white-space: nowrap;
+}
+.fsSound button {
+  overflow-wrap: normal;
+}
+.fsBottom span {
+  max-width: 63%;
+}
+.fsScene .fsControls .primary {
+  color: #fff;
+  background: #6450b3;
+}
+@media (max-width: 640px) {
+  .fsFull .fsSound input {
+    flex: 0 1 220px;
+  }
+  .fsFull .fsScene {
+    padding: 14px;
+  }
+  .fsFull .fsFace {
+    width: min(96%, 370px);
+  }
+  .fsFull .fsFace b {
+    font-size: clamp(40px, 13vw, 70px);
+  }
+  .fsBottom span {
+    font-size: 11px;
+  }
+  .fsScene .fsLandscape {
+    width: 100%;
+    height: 100%;
+  }
+  .fsScene .fsPlants {
+    transform: translateX(364px) scaleX(0.35);
+  }
+  .fsScene .fsPlants > g > g {
+    scale: 1.7 1;
+  }
+}

@@ -33,6 +33,7 @@ export type Day = {
   dayNote?: string;
 };
 export type Workspace = {
+  focus?: import("./focusLogic").Studio;
   brain?: import("./knowledge").Library;
   goals?: import("./goalLogic").Goal[];
   conversation?: {

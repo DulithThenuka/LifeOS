@@ -14,6 +14,7 @@ import { Editor, Graph } from "./Notebook";
 import { Tutor, Study } from "./Study";
 
 type Props = {
+  initialId?: string;
   db: Workspace;
   today: string;
   owner: string;
@@ -21,10 +22,18 @@ type Props = {
   patch: (x: Partial<Workspace>) => void;
   planner: (d: string) => void;
 };
-export function Brain({ db, today, owner, status, patch, planner }: Props) {
+export function Brain({
+  initialId,
+  db,
+  today,
+  owner,
+  status,
+  patch,
+  planner,
+}: Props) {
   const lib = db.brain ?? blank(),
     notes = lib.notes;
-  const [id, pick] = useState(notes[0]?.id),
+  const [id, pick] = useState(initialId || notes[0]?.id),
     [tab, view] = useState("Notebook"),
     [query, search] = useState(""),
     [folder, filter] = useState(""),

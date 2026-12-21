@@ -2,6 +2,24 @@
 
 A local personal planner built with React, TypeScript, ASP.NET Core 10 and PostgreSQL. The garden rewards daily habits. The clock connects your schedule to the current time. Task classification runs in the browser.
 
+## Phase 11 · Focus Studio
+
+Upgrade from the clean Phase 10 (0.10.0) source. Close older tabs, stop the running API and use `./Start.ps1 -Rebuild` from PowerShell. Preserve your existing database and launcher option. No database migration or audio download is needed.
+
+### Running a session
+
+- Today, Planner and Focus share one timer. Pick an intention and optionally connect a Planner task from the selected date, a goal or a Second Brain note. Linked tasks can supply a goal or note. Review the choices before starting. Finishing a session leaves the task and milestone completion decisions to you.
+- Defaults are 25 minutes of focus, a five-minute short break and a 15-minute long break. Set each interval to 1–180 whole minutes when idle. After every fourth completed focus interval on the same local day, the next interval is a long break. Start each interval manually. Pausing freezes the countdown. Reset discards the current interval and its distraction count.
+- Use + Distraction to count interruptions during focus. Rain, forest and café are synthesized soundscapes using Web Audio. They play only after your selection, continue during pauses and stop when you leave Focus or select Off. Full screen falls back to a page overlay if the browser declines native full screen. Use the exit button or Escape.
+- The device clock determines the deadline. Running timers continue while the tab is closed. Reopening the account settles a finished interval using its original deadline. Wait for Saved to PostgreSQL before leaving. Avoid simultaneous edits on multiple devices. A still-running Phase 10 timer on the same browser is carried forward on the first upgrade.
+
+### Statistics and privacy
+
+- Focus minutes and heatmaps split active time by local hour, including the current interval. Pauses and breaks are excluded. Sessions, streaks, distractions in completed sessions and XP belong to the finish date. A completed session earns one bloom and one XP per full five minutes. The illustration shows up to 18 plants. These are timer records, not a measure of attention.
+- The coach uses a local seven-day summary. Ask Groq sends the session, minute and distraction totals plus the most active hour through the existing server assistant. It is an explicit one-off request independent of the Copilot chat setting. Intentions, note contents, titles and identifiers are excluded. A local suggestion remains available if the request fails.
+- The signed-in account's workspace contains settings, intention, selected links, timer state and session history. They are included in JSON backups and count towards the shared workspace request limit. Ambient audio settings last only while Focus Studio is open.
+- Run `npm test --prefix web`, `npm run build --prefix web` and `dotnet build LifeOS.slnx -c Release`. Use `python tests/focus.py` only with a disposable PostgreSQL database and the built API on port 5184. The Playwright test creates two accounts, advances browser time and simulates Groq.
+
 ## Phase 10 · Second Brain
 
 Start with version 0.9.0. Close older tabs, stop the old server and run `./Start.ps1 -Rebuild` in PowerShell. Keep the existing database and launcher option. No schema migration is needed. Notes, subjects, links, review history and cards live in the account's versioned JSON workspace. They are included in JSON exports. The existing 5 MB request limit covers the whole workspace. Use text notes up to 50,000 characters each and wait for the save indicator before closing.
@@ -187,7 +205,7 @@ Only one new account can claim the legacy snapshot. Import is offered only durin
 
 ## Profiles and sessions
 
-Use your avatar to edit your greeting, export your planner or sign out. Accounts have separate tasks, daily notes, mood, habits, category examples and theme. The timer deadline is local to the device and keyed by account. Sessions expire after eight hours. Reload and sign in again if a session expires. If a save fails, export unsaved changes before reloading. Use separate browser profiles for simultaneous logins.
+Use your avatar to edit your greeting, export your planner or sign out. Accounts have separate tasks, daily notes, mood, habits, category examples and theme. The Focus Studio deadline is saved with the signed-in account. Sessions expire after eight hours. Reload and sign in again if a session expires. If a save fails, export unsaved changes before reloading. Use separate browser profiles for simultaneous logins.
 
 This is local development software. The API listens on loopback HTTP. Keep it off shared networks. People with access to the local database or the server terminal may access sensitive data. No password recovery, email verification or encrypted journal vault is included. Keep .env and exports out of version control.
 
@@ -226,8 +244,8 @@ Open the Vite URL printed in that terminal. The dev server forwards /api to port
 - Each local calendar date has its own task list, habit progress, mood and note. Daily habit definitions, theme, first name and up to 100 categorized task examples are common to the workspace.
 - GET /api/health checks database connectivity. GET /api/workspace returns the current revision and workspace. PUT /api/workspace saves the complete versioned JSON document into the signed-in user’s row in lifeos_accounts using a conditional update. A stale revision returns 409. Overlapping scheduled tasks or invalid time ranges return 400.
 - Look for **Saved to PostgreSQL** before closing. On a conflict, export your unsaved copy before reloading. Export is a JSON snapshot for inspection or manual recovery. There is no import screen yet.
-- The 25-minute timer uses the browser clock and local storage for its running deadline. It is device-specific. The previous hosted demo uses a different browser origin. It stays independent and its data is not imported.
-- The local Naive Bayes classifier uses example words and labels from saved tasks. Unrecognized terms default to Personal. A deterministic scheduler places high-priority tasks first, then Focus tasks, at five-minute intervals within the selected window. Tasks with no room remain unscheduled. There is no external AI call or API key.
+- Focus Studio uses the browser clock and persists its deadline in the account workspace. The previous hosted demo uses a different browser origin. It stays independent and its data is not imported.
+- The local Naive Bayes classifier uses example words and labels from saved tasks. Unrecognized terms default to Personal. A deterministic scheduler places high-priority tasks first, then Focus tasks, at five-minute intervals within the selected window. Tasks with no room remain unscheduled. The local classifier and scheduler run without an external AI call or API key.
 
 ## Verification
 

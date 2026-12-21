@@ -1,3 +1,4 @@
+import { FocusStudio, QuickFocus, useFocus } from "./FocusStudio";
 import { Brain } from "./Brain";
 import { Goals } from "./Goals";
 import { recordDates } from "./goalLogic";
@@ -40,6 +41,7 @@ import "./garden.css";
 import "./goals.css";
 import "./schedule.css";
 import "./brain.css";
+import "./focusStudio.css";
 
 function I({ k, w = 18 }: { k: string; w?: number }) {
   return (
@@ -81,60 +83,6 @@ function Modal({
       </div>
       {children}
     </dialog>
-  );
-}
-function Timer({ owner }: { owner: string }) {
-  const timerKey = "lifeos.end." + owner;
-  const [end, setEnd] = useState(() =>
-    Number(localStorage.getItem(timerKey) || 0),
-  );
-  const [left, setLeft] = useState(1500);
-  const stop = () => {
-    localStorage.removeItem(timerKey);
-    setEnd(0);
-  };
-  useEffect(() => {
-    if (!end) return;
-    function tick() {
-      const remaining = Math.ceil((end - Date.now()) / 1000);
-      if (remaining <= 0) {
-        stop();
-        setLeft(0);
-      } else setLeft(remaining);
-    }
-    tick();
-    const timer = setInterval(tick, 500);
-    return () => clearInterval(timer);
-  }, [end]);
-  return (
-    <article className="row focus">
-      <div>
-        <h2>Focus timer</h2>
-        <small>{left ? "25-minute session" : "Session complete"}</small>
-      </div>
-      <b>{stamp(left)}</b>
-      <button
-        className="primary"
-        aria-label={end ? "Pause" : "Start"}
-        onClick={() => {
-          if (end) return stop();
-          const finish = Date.now() + (left || 1500) * 1000;
-          localStorage.setItem(timerKey, String(finish));
-          setEnd(finish);
-        }}
-      >
-        <I k={end ? "pause" : "play"} />
-      </button>
-      <button
-        aria-label="Reset timer"
-        onClick={() => {
-          stop();
-          setLeft(1500);
-        }}
-      >
-        <I k="reset" />
-      </button>
-    </article>
   );
 }
 function Proposal({
@@ -252,6 +200,7 @@ function backup(state: Workspace) {
 const pages = [
   "Today",
   "Planner",
+  "Focus",
   "Goals",
   "Habits",
   "Journal",
@@ -358,6 +307,8 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
     const id = setInterval(() => setClock(new Date()), 1000);
     return () => clearInterval(id);
   }, []);
+  const timer = useFocus(db, patch, clock.getTime(), snapshot.owner);
+  const [destination, target] = useState("");
   const today = dateKey(clock),
     hour = clock.getHours();
   useEffect(() => {
@@ -613,6 +564,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
                 key={p}
                 className={page === p ? "active" : ""}
                 onClick={() => {
+                  target("");
                   go(p);
                   if (p === "Today") {
                     view(false);
@@ -761,7 +713,13 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
             </div>
           </section>
         ) : (
-          <h1>{page === "Notes" ? "Second Brain" : page}</h1>
+          <h1>
+            {page === "Notes"
+              ? "Second Brain"
+              : page === "Focus"
+                ? "Focus Studio"
+                : page}
+          </h1>
         )}
         {page === "Today" && schedule}
         {page === "Today" ? (
@@ -769,7 +727,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
             <div>
               {habits}
               {wellness}
-              <Timer owner={snapshot.owner} />
+              <QuickFocus timer={timer} open={() => go("Focus")} />
               {journal}
             </div>
             <div>
@@ -790,10 +748,27 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
           <>
             {schedule}
             {(week || !list.length) && agenda}
-            <Timer owner={snapshot.owner} />
+            <QuickFocus timer={timer} open={() => go("Focus")} />
           </>
+        ) : page === "Focus" ? (
+          <FocusStudio
+            db={db}
+            timer={timer}
+            date={date}
+            today={today}
+            owner={snapshot.owner}
+            jump={(p, id) => {
+              if (p === "Planner") {
+                setDate(id);
+                view(false);
+              }
+              target(id);
+              go(p);
+            }}
+          />
         ) : page === "Notes" ? (
           <Brain
+            initialId={destination}
             db={db}
             today={today}
             patch={patch}
@@ -807,6 +782,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
           />
         ) : page === "Goals" ? (
           <Goals
+            initialId={destination}
             db={db}
             today={today}
             date={date}

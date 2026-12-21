@@ -544,3 +544,45 @@ import {
     "Passed study intervals, note links, retrieval, flashcards, XP and revision scheduling",
   );
 }
+
+import * as focusClock from "./src/focusLogic.ts";
+{
+  const { defaults, start, settle, bins, hours, streak, coach, focusXP } =
+    focusClock;
+  const midnight = new Date("2026-12-22T00:00:00").getTime(),
+    minute = 60000;
+  const initial = start(defaults(), midnight - 10 * minute);
+  const paused = settle(initial, midnight - 5 * minute, true);
+  assert.equal(paused.active.remaining, 20 * minute);
+  assert.equal(settle(paused, midnight), paused);
+  const resumed = start(paused, midnight + 10 * minute);
+  const complete = settle(resumed, midnight + 45 * minute);
+  assert.equal(complete.history[0].time, "00:30");
+  assert.equal(complete.mode, "Short break");
+  assert.equal(complete.history.length, 1);
+  assert.equal(settle(complete, midnight + 50 * minute).history.length, 1);
+  assert.equal(hours(complete.history[0].buckets, "2026-12-21")[23], 5);
+  assert.equal(hours(complete.history[0].buckets, "2026-12-22")[0], 20);
+  assert.equal(focusXP(complete, "2026-12-22"), 5);
+  assert.equal(focusXP(complete, "2026-12-21"), 0);
+  assert.equal(streak(complete.history, "2026-12-23"), 1);
+  assert.equal(streak(complete.history, "2026-12-24"), 0);
+  let state = complete;
+  for (let i = 1; i <= 3; i++) {
+    const t = midnight + i * 60 * minute;
+    state = settle(start(state, t), t + 5 * minute);
+    assert.equal(state.mode, "Focus");
+    assert.equal(state.history.length, i);
+    state = settle(start(state, t + 6 * minute), t + 31 * minute);
+  }
+  assert.equal(state.mode, "Long break");
+  assert.equal(focusXP(state, "2026-12-22"), 20);
+  assert.equal(coach(state.history, "2026-12-22").summary.minutes, 100);
+  assert.equal(
+    bins(initial.active, midnight + 100 * minute).reduce((v, b) => v + b.ms, 0),
+    25 * minute,
+  );
+  console.log(
+    "Passed focus boundaries, pause/resume, break rotation, single rewards, streaks and midnight allocation",
+  );
+}
