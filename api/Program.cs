@@ -293,7 +293,7 @@ static bool Valid(JsonElement root)
                 }
             }
         }
-        return targets.Count > 0 && Goals.Valid(root) && Knowledge.Valid(root);
+        return targets.Count > 0 && Goals.Valid(root) && Knowledge.Valid(root) && FocusStudio.Valid(root);
     }
     catch (Exception ex) when (ex is KeyNotFoundException or InvalidOperationException or FormatException)
     { return false; }

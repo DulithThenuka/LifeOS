@@ -94,6 +94,7 @@ const fmt = (d: string) =>
   });
 const keyOf = (t: Card) => t.day + "-" + t.id;
 type Props = {
+  initialId?: string;
   db: Workspace;
   today: string;
   date: string;
@@ -101,10 +102,18 @@ type Props = {
   patch: (x: Partial<Workspace>) => void;
   planner: (day: string) => void;
 };
-export function Goals({ db, today, date, owner, patch, planner }: Props) {
+export function Goals({
+  initialId,
+  db,
+  today,
+  date,
+  owner,
+  patch,
+  planner,
+}: Props) {
   const goals = db.goals ?? [];
   const [selected, pick] = useState<Card>();
-  const [id, choose] = useState(""),
+  const [id, choose] = useState(initialId || ""),
     [tab, show] = useState("Timeline"),
     [project, filter] = useState("");
   const [modal, open] = useState(""),
