@@ -99,6 +99,7 @@ with sync_playwright() as pw:
     click('Delete')
     p.locator('dialog[open]').wait_for(state='detached')
     p.reload()
+    click("More")
     click("Finance")
     p.locator('.cashBalance').get_by_text('LKR 99,000.25').wait_for()
     other,h2=create()

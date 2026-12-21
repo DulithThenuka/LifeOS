@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "Life OS · Personal workspace",
+  "short_name": "Life OS",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#654bb0",
+  "background_color": "#f7f7fb",
+  "icons": [
+    {"src": "/life192.png", "type": "image/png", "sizes": "192x192"},
+    {"src": "/life512.png", "type": "image/png", "sizes": "512x512"},
+    {"src": "/life512.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable"}
+  ]
+}

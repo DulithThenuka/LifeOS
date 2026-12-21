@@ -2,6 +2,19 @@
 
 A local personal planner built with React, TypeScript, ASP.NET Core 10 and PostgreSQL. The garden rewards daily habits. The clock connects your schedule to the current time. Task classification runs in the browser.
 
+## Phase 13 · Life OS 2.0
+
+Use the Phase 12 (0.12.0) tree. Close other Life OS tabs, stop the previous server, apply the patch and launch with `./Start.ps1 -Rebuild` and the same database option as before. The update uses existing account JSON and the separate Finance API. No new database tables or npm packages are required.
+
+- Use Ctrl+K or Cmd+K to find commands, workspaces, notes, journal entries, habits, goals and tasks. Arrow keys move the selection and Enter opens it. Search stays in the browser. A task opens its Planner date. Use More for additional workspaces on small screens.
+- Choose Customize on Today to drag widget names, use arrow buttons or hide panels. The bell lists dated goals, exams, timed or starred tasks and due flashcards. These are in-app reminders. The profile menu opens Settings or account options.
+- The daily briefing ranks starred tasks first and then scheduled tasks. Generate AI priorities is optional and discloses what is sent before contacting Groq. Configure a key in Settings via Copilot. The language preference sets the assistant default and date locale. The rest of the interface remains in English.
+- Weather is opt-in. Check sends the entered city to Open-Meteo geocoding and the first matching city's coordinates to its forecast service. No GPS or background location access. Weather data by [Open-Meteo](https://open-meteo.com/), place data by [GeoNames](https://www.geonames.org/).
+- Settings saves appearance, profile, widget and notification preferences to your workspace. The home privacy toggle conceals financial figures and recent note titles on Today only. It does not lock other pages. Sign out on shared devices.
+- Back up the workspace and Finance separately. These are private plaintext JSON files, including conversations and the profile picture where applicable. Saved API keys and account passwords are stored separately. Finish or reset the timer before backing up. Restore trusted Life OS exports only. Each restore replaces one data set for the signed-in account after confirmation and requests a safety download. Save a separate verified backup first since browsers can block downloads. Conflicting revisions are rejected by the API.
+- The production build generates the manifest, icons and a service worker. Use the install control when offered by a supported browser. The offline cache only includes the static shell. Signing in and accessing personal data require the server. The existing server accepts localhost and 127.0.0.1 only. A phone cannot connect to your PC through its own localhost. Mobile installation on another device needs a separate secure deployment. Close open app windows when updating builds.
+- Check with `npm test --prefix web` and `npm run build --prefix web`. For the isolated browser tests serve api/wwwroot on 127.0.0.1 port 5184 and run `python tests/shell.py` and `python tests/analytics.py` with Playwright Chromium. Both use fixtures. The shell test checks the static cache after a simulated network outage.
+
 ## Phase 12 · Life Analytics
 
 Start with v0.11.0. Stop the existing server and run `./Start.ps1 -Rebuild` with your usual database option. No schema migration or new app dependency is required. Open Analytics and select a period. Weeks begin on Monday. Partial periods compare the same number of elapsed dates where available. Completed months and years use full calendar periods.

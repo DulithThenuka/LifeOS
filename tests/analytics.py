@@ -45,7 +45,7 @@ with sync_playwright() as pw:
             route.fulfill(json={"text":"Test analysis"})
         elif req.url.endswith("/finance"):
             assert req.headers["x-workspace"]=="fixture"
-            route.fulfill(json={"state":{"wallets":[dict(id="a",currency="LKR"),dict(id="b",currency="USD")],"entries":[dict(wallet="a",date=str(anchor),kind="Expense",amount=186000),dict(wallet="b",date=str(anchor),kind="Expense",amount=750)]}})
+            route.fulfill(json={"state":{"bills":[],"goals":[],"budgets":[],"wallets":[dict(id="a",opening=0,currency="LKR"),dict(id="b",opening=0,currency="USD")],"entries":[dict(wallet="a",date=str(anchor),kind="Expense",amount=186000),dict(wallet="b",date=str(anchor),kind="Expense",amount=750)]}})
         else:route.fulfill(json={})
     p.route("**/api/**",api)
     p.goto("http://127.0.0.1:5184/")
@@ -84,10 +84,12 @@ with sync_playwright() as pw:
     p.wait_for_timeout(450)
     assert snap["state"]["hiddenWidgets"]==["Habits"]
     p.reload()
+    click("More")
     click("Analytics")
     assert p.locator(".laHabits").count()==0
     snap.update(state=None,owner="fixture")
     p.reload()
+    click("More")
     click("Analytics")
     p.locator(".laHabits").wait_for()
     p.get_by_text("Your first entry awaits").wait_for()

@@ -121,6 +121,7 @@ with sync_playwright() as pw:
     p.reload()
     p.get_by_text('Level 2 · 100 XP').wait_for()
     print('Passed skies, water sync, XP undo, trophies, level up, breathing controls and reload')
+    if p.viewport_size['width']<=1080: click('More')
     click('Habits')
     click('New habit')
     p.get_by_label('Name',exact=True).fill('Piano')
@@ -146,6 +147,7 @@ with sync_playwright() as pw:
     assert other.request.put(workspace,headers=owner,data=record).status==409
     assert other.request.get(workspace).json()==second
     click('Profile')
+    click('Account & sign out')
     click('Sign out')
     p.get_by_text('Welcome back').wait_for()
     assert r.get(workspace).status==401
