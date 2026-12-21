@@ -1,3 +1,4 @@
+import { Brain } from "./Brain";
 import { Goals } from "./Goals";
 import { recordDates } from "./goalLogic";
 import { Wellness } from "./Wellness";
@@ -38,6 +39,7 @@ import "./style.css";
 import "./garden.css";
 import "./goals.css";
 import "./schedule.css";
+import "./brain.css";
 
 function I({ k, w = 18 }: { k: string; w?: number }) {
   return (
@@ -253,6 +255,7 @@ const pages = [
   "Goals",
   "Habits",
   "Journal",
+  "Notes",
   "Wellness",
   "Finance",
   "Copilot",
@@ -758,7 +761,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
             </div>
           </section>
         ) : (
-          <h1>{page}</h1>
+          <h1>{page === "Notes" ? "Second Brain" : page}</h1>
         )}
         {page === "Today" && schedule}
         {page === "Today" ? (
@@ -789,6 +792,19 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
             {(week || !list.length) && agenda}
             <Timer owner={snapshot.owner} />
           </>
+        ) : page === "Notes" ? (
+          <Brain
+            db={db}
+            today={today}
+            patch={patch}
+            owner={snapshot.owner}
+            status={status}
+            planner={(d) => {
+              setDate(d);
+              view(false);
+              go("Planner");
+            }}
+          />
         ) : page === "Goals" ? (
           <Goals
             db={db}

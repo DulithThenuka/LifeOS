@@ -1,0 +1,456 @@
+header .shell nav button {
+  padding: 10px 9px;
+  gap: 6px;
+}
+@media (max-width: 1370px) {
+  header .shell nav button {
+    padding: 10px 6px;
+    font-size: 13px;
+    gap: 4px;
+  }
+}
+@media (max-width: 1250px) {
+  header .shell {
+    flex-wrap: wrap;
+    padding: 10px 0;
+  }
+  header .shell nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    gap: 0;
+  }
+}
+@media (max-width: 760px) {
+  header .shell nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  header .shell nav button {
+    padding: 7px;
+    flex-direction: row;
+  }
+}
+.brain {
+  margin: 22px 0 60px;
+  overflow-wrap: anywhere;
+  --paper: color-mix(in srgb, var(--soft) 27%, var(--card));
+}
+.brain h3 {
+  font: normal 22px Georgia;
+  letter-spacing: -0.5px;
+  margin: 18px 0 8px;
+}
+.brain small,
+.brain p {
+  color: var(--muted);
+  line-height: 1.55;
+}
+.brain p {
+  margin: 12px 0;
+}
+.kbRow,
+.kbTools {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.kbTop {
+  margin-bottom: 16px;
+}
+.kbTop .primary,
+.kbTools .soft,
+.kbRow > button:last-child:not(:first-child) {
+  margin-left: auto;
+}
+.brain button {
+  font-size: 13px;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.brain button[aria-pressed="true"],
+.kbLink {
+  color: var(--accent);
+  background: var(--soft);
+}
+.brain .primary {
+  padding: 12px 18px;
+}
+.kbGrid,
+.kbStudy,
+.kbGraph,
+.kbWelcome {
+  border-radius: 22px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: 0 5px 24px #31256307;
+  overflow: hidden;
+}
+.kbGrid {
+  display: grid;
+  grid-template-columns: 238px minmax(0, 1fr) 264px;
+  min-height: 570px;
+}
+.kbGrid > * {
+  min-width: 0;
+  padding: 20px;
+}
+.kbHidden {
+  grid-template-columns: minmax(0, 1fr) 264px;
+}
+.kbLibrary,
+.kbSide,
+.kbStudy aside {
+  background: var(--paper);
+}
+.kbLibrary {
+  border-right: 1px solid var(--line);
+  max-height: 850px;
+  overflow: auto;
+}
+.kbSide {
+  border-left: 1px solid var(--line);
+}
+.kbSide > .kbRow,
+.kbLibrary > .kbRow:first-child,
+.kbPaper > .kbRow:first-child {
+  margin-top: 0;
+}
+.kbLibrary h3 {
+  margin: 0;
+}
+.kbLibrary details button,
+.kbEntry,
+.kbLink {
+  width: 100%;
+  text-align: left;
+  justify-content: start;
+}
+.kbLibrary > small,
+.kbWelcome small,
+.kbFlash small {
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--accent);
+  font-size: 11px;
+}
+.brain details {
+  margin: 16px 0;
+}
+.brain summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 0;
+}
+.kbEntry {
+  display: grid;
+  gap: 5px;
+  padding: 14px 12px;
+  margin-top: 6px;
+}
+.kbEntry small {
+  font-size: 12px;
+  font-weight: 400;
+}
+.kbLink {
+  background: none;
+  display: inline;
+  padding: 0;
+}
+.kbSide .kbLink {
+  display: block;
+  margin: 12px 0;
+}
+.kbSide button {
+  padding: 9px 8px;
+}
+.kbSide .kbLink {
+  padding: 0;
+}
+.kbSide input,
+.kbSide select,
+.kbLibrary input,
+.kbStudy select,
+.kbStudy input {
+  font-size: 13px;
+  background: var(--card);
+  padding: 10px;
+  min-width: 0;
+}
+.kbSide form button {
+  margin-top: 10px;
+  width: 100%;
+}
+.kbPaper {
+  padding: 20px 30px;
+}
+.kbPaper .kbRow small {
+  margin-right: auto;
+}
+.kbPaper .kbTitle {
+  font: normal clamp(25px, 3vw, 40px) Georgia;
+  letter-spacing: -1.4px;
+  padding: 8px 0;
+  background: none;
+  border: 0;
+}
+.kbTools {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 5px;
+  border-radius: 14px;
+  gap: 1px;
+}
+.kbTools button {
+  padding: 9px 10px;
+}
+.kbTools button:first-child {
+  font-weight: bold;
+}
+.kbTools button:nth-child(2) {
+  font-style: italic;
+}
+.kbRead,
+.kbWrite {
+  font:
+    16px/1.75 "Segoe UI",
+    sans-serif;
+  min-height: 395px;
+  margin: 0 0 14px;
+  padding: 10px 0;
+  white-space: pre-wrap;
+}
+.kbWrite {
+  background: none;
+  border: 0;
+  min-height: 48vh;
+  field-sizing: content;
+}
+.kbRead h3 {
+  margin: 6px 0 12px;
+}
+.kbRead label {
+  margin: 0;
+  cursor: pointer;
+  font-size: 15px;
+}
+.kbRead input {
+  width: auto;
+  margin-right: 10px;
+  accent-color: var(--accent);
+}
+.kbRead blockquote {
+  border-left: 3px solid var(--accent);
+  margin: 0;
+  padding: 10px 18px;
+  background: var(--soft);
+  border-radius: 0 12px 12px 0;
+}
+.kbRead pre {
+  font: 14px/1.6 monospace;
+  white-space: pre-wrap;
+  padding: 18px;
+  border-radius: 14px;
+  background: #27253c;
+  color: #fff;
+}
+.kbRead pre small {
+  display: block;
+  color: #c4b8fa;
+}
+.kbRead code {
+  background: var(--soft);
+  padding: 3px;
+}
+.kbFocus {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: var(--bg);
+  overflow: auto;
+  margin: 0;
+  padding: 24px max(4%, (100% - 900px)/2);
+}
+.kbFocus .kbGrid {
+  display: block;
+}
+.kbGraph {
+  padding: 20px;
+}
+.kbGraph svg {
+  width: 100%;
+  max-height: 65vh;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  border-radius: 16px;
+  background:
+    radial-gradient(var(--line) 1px, transparent 1px) 0 0/18px 18px,
+    var(--paper);
+}
+.kbGraph .kbRow b {
+  margin-right: auto;
+}
+.kbGraph .kbRow button:last-child {
+  margin-left: 0;
+}
+.kbStudy {
+  display: grid;
+  grid-template-columns: 1fr 330px;
+}
+.kbStudy > *,
+.kbGraph {
+  min-width: 0;
+  padding: 26px;
+}
+.kbStudy .kbRow select {
+  width: auto;
+  max-width: 100%;
+  margin-left: auto;
+}
+.kbStudy progress {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--accent);
+}
+.kbFlash,
+.kbWelcome {
+  background: linear-gradient(
+    125deg,
+    var(--soft),
+    color-mix(in srgb, #ffc58c 20%, var(--card)),
+    color-mix(in srgb, #87cfea 22%, var(--card))
+  );
+  padding: 40px;
+}
+.kbFlash {
+  margin: 20px 0;
+  text-align: center;
+  border-radius: 18px;
+}
+.kbFlash h2,
+.kbWelcome h2 {
+  margin: 20px 0;
+}
+.kbFlash button {
+  margin: auto;
+}
+.kbWelcome {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.kbWelcome h2 {
+  font-size: clamp(32px, 4vw, 52px);
+  letter-spacing: -1.6px;
+}
+.kbWelcome svg {
+  width: 38%;
+}
+.kbWelcome .kbRow button:last-child {
+  margin-left: 6px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kbGraph line {
+    animation: kbFlow 4s linear infinite;
+  }
+  .kbFlash,
+  .kbSide > div,
+  .kbRead,
+  .kbStudy,
+  .kbGraph {
+    animation: kbEnter 0.25s ease-out;
+  }
+  @keyframes kbEnter {
+    from {
+      opacity: 0.3;
+      transform: translateY(5px);
+    }
+  }
+  @keyframes kbFlow {
+    to {
+      stroke-dashoffset: -44;
+    }
+  }
+}
+@media (max-width: 1050px) {
+  .kbGrid {
+    grid-template-columns: 215px minmax(0, 1fr);
+  }
+  .kbSide {
+    grid-column: 1/-1;
+    border-top: 1px solid var(--line);
+  }
+  .kbHidden {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 760px) {
+  .kbGrid,
+  .kbStudy,
+  .kbWelcome {
+    display: block;
+  }
+  .kbLibrary {
+    max-height: 260px;
+    border-bottom: 1px solid var(--line);
+  }
+  .kbGrid > *,
+  .kbStudy > *,
+  .kbWelcome,
+  .kbGraph {
+    padding: 16px;
+  }
+  .kbWelcome svg {
+    width: 70%;
+    display: block;
+    margin: auto;
+  }
+  .kbRead,
+  .kbWrite {
+    min-height: 280px;
+  }
+  .kbGraph svg {
+    min-height: 285px;
+  }
+  .kbTop button {
+    font-size: 12px;
+    padding: 7px;
+  }
+  .kbTop .primary {
+    padding: 9px;
+  }
+  .kbFlash {
+    padding: 22px;
+  }
+  .kbTop {
+    gap: 1px;
+  }
+}
+.kbRead .kbLink {
+  display: inline;
+  width: auto;
+  font-size: inherit;
+}
+.kbRich {
+  outline: none;
+  caret-color: var(--accent);
+}
+.kbRich:focus {
+  box-shadow: inset 0 -2px var(--accent);
+}
+.kbRead pre {
+  overflow: auto;
+}
+.kbSide .kbRow button:last-child {
+  margin-left: 0;
+}
+.kbSide .kbRow {
+  justify-content: space-between;
+}

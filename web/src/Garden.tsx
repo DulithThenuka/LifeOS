@@ -260,7 +260,7 @@ export function Trophies({ g }: { g: Progress }) {
         {g.count} blooms · {g.xp} XP · Best streak {g.best} days
       </p>
       <small>
-        Habit goals earn 25 XP, milestones 10 XP and finished goals 50 XP. Every
+        Study cards earn 5 XP per successful review day. Habit goals earn 25 XP, milestones 10 XP and finished goals 50 XP. Every
         100 XP grows your tree by one level. Undoing a goal removes its credit.
       </small>
       <div className="awards">
