@@ -25,3 +25,9 @@ LifeOS-???-????-??.csv
 LifeOS-wellness-*.csv
 LifeOS-workspace-*.json
 LifeOS-before-*.json
+
+private/
+backups/
+*.eml
+*.p12
+*.key

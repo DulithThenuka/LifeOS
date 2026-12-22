@@ -5,7 +5,9 @@ export const groups = [
   ["Personal", "Habits", "Journal", "Notes", "Wellness", "Finance"],
   ["Intelligence", "Analytics", "Copilot"],
 ];
-export const pages = groups.flatMap((g) => g.slice(1)).concat("Settings");
+export const pages = groups
+  .flatMap((g) => g.slice(1))
+  .concat("Settings", "Security");
 export const widgets = [
   "Briefing",
   "Agenda",
@@ -28,6 +30,14 @@ export const accents = {
   Berry: ["#a63b70", "#ffabd3"],
 };
 export type Preferences = {
+  personal?: {
+    interests: string;
+    lifestyle: string;
+    academic: string;
+    career: string;
+    zone: string;
+    region: string;
+  };
   collapsed?: boolean;
   photo?: string;
   bio?: string;
@@ -152,6 +162,21 @@ export function validPrefs(p: Preferences) {
       (typeof p.photo === "string" &&
         /^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(p.photo) &&
         p.photo.length < 100000)) &&
+    (p.personal === undefined ||
+      (p.personal !== null &&
+        typeof p.personal === "object" &&
+        [
+          "interests",
+          "lifestyle",
+          "academic",
+          "career",
+          "zone",
+          "region",
+        ].every((key) => {
+          const value =
+            p.personal![key as keyof NonNullable<Preferences["personal"]>];
+          return typeof value === "string" && value.length <= 100;
+        }))) &&
     (!p.bio || typeof p.bio === "string")
   );
 }
