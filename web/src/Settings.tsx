@@ -54,6 +54,7 @@ function check(x: Workspace) {
 }
 type Props = Shared & {
   revision: () => number;
+  pending: () => boolean;
   status: string;
   username: string;
   account: () => void;
@@ -70,6 +71,7 @@ export function Settings({
   patch,
   jump,
   revision,
+  pending,
 }: Props) {
   const p = db.preferences ?? {};
   const [ready, update] = useState(!!install),
@@ -90,6 +92,7 @@ export function Settings({
     "Content-Type": "application/json",
   };
   async function transfer(finance: boolean, file?: File) {
+    if (pending()) return say("Sync pending edits before transferring data.");
     const path = finance ? "/api/finance" : "/api/workspace";
     const name = finance ? "finance" : "workspace";
     lock(true);
@@ -143,6 +146,7 @@ export function Settings({
           latest.current.status === "Saving…")
       )
         throw Error("Workspace changed. Retry when it finishes saving.");
+      if (pending()) throw Error("Sync pending edits first.");
       download("LifeOS-before-" + name + "-" + Date.now() + ".json", previous);
       const save = await fetch(path, {
         headers,

@@ -28,3 +28,36 @@ jobs:
         run: npm run build --prefix web
       - name: Compile API
         run: dotnet build LifeOS.slnx --configuration Release
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: lifeos
+          POSTGRES_DB: lifeos_test
+          POSTGRES_PASSWORD: disposable-test-only
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U lifeos -d lifeos_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the deployment image
+        run: docker build -t lifeos-ci .
+      - name: Install browser test dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install playwright
+          "$RUNNER_TEMP/venv/bin/python" -m playwright install --with-deps chromium
+      - name: Exercise SignalR and disconnected edits
+        run: |
+          set -euo pipefail
+          docker run -d --name lifeos-test --network host \
+            -e 'ConnectionStrings__LifeOS=Host=127.0.0.1;Database=lifeos_test;Username=lifeos;Password=disposable-test-only;SSL Mode=Disable' lifeos-ci
+          trap 'docker rm -f lifeos-test' EXIT
+          curl -fsS --retry 15 --retry-connrefused --retry-delay 2 http://127.0.0.1:5184/api/health
+          "$RUNNER_TEMP/venv/bin/python" tests/sync.py

@@ -1,7 +1,7 @@
 {
   "name": "lifeos-web",
   "private": true,
-  "version": "0.14.0",
+  "version": "0.15.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
@@ -9,6 +9,7 @@
     "test": "node --experimental-strip-types --test tests.mjs"
   },
   "dependencies": {
+    "@microsoft/signalr": "10.0.11",
     "@zxcvbn-ts/core": "3.0.4",
     "@zxcvbn-ts/language-common": "3.0.4",
     "@zxcvbn-ts/language-en": "3.0.2",
