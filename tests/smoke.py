@@ -13,7 +13,7 @@ def signup(page,username,password,importing=False):
         page.get_by_label('Copy my Phase 02 planner').check()
         page.get_by_label('Import code').fill(os.environ['LIFEOS_IMPORT'])
     page.get_by_role('button',name='Create account',exact=True).click()
-    page.get_by_text('PostgreSQL connected').wait_for(timeout=6000)
+    page.get_by_text('PostgreSQL connected').wait_for(state='attached',timeout=6000)
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.environ.get('LIFEOS_BROWSER'))
     p=browser.new_page(viewport={'width':1366,'height':900})
@@ -38,7 +38,8 @@ with sync_playwright() as pw:
     saved()
     lunch=p.locator('.railBlock').filter(has_text='Lunch with a friend')
     def drag_lunch(dx):
-        lunch.scroll_into_view_if_needed()
+        # Center below the sticky search bar and leave room for the drag.
+        lunch.evaluate("(el,dx)=>{el.scrollIntoView({block:'center',behavior:'instant'});el.closest('.railScroll').scrollLeft=el.offsetLeft-(dx<0?540:60)}",dx)
         b=lunch.bounding_box()
         x,y=b['x']+12,b['y']+30
         p.mouse.move(x,y)
@@ -118,6 +119,7 @@ with sync_playwright() as pw:
         p.set_viewport_size({'width':390,'height':850})
         p.wait_for_timeout(450)
         p.screenshot(path='../mobile.png')
+        p.set_viewport_size({'width':1366,'height':1000})
     p.reload()
     p.get_by_text('Level 2 · 100 XP').wait_for()
     print('Passed skies, water sync, XP undo, trophies, level up, breathing controls and reload')

@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { ProfileGuide } from "./Identity";
 import { useState, useEffect, useRef } from "react";
 import type { Workspace } from "./planner";
 import { accents, validPrefs } from "./shellLogic";
@@ -207,6 +208,13 @@ export function Settings({
   );
   return (
     <div className="osSettings">
+      <ProfileGuide db={db} patch={patch} pref={pref} />
+      <button
+        className="soft"
+        onClick={() => jump({ page: "Security", name: "Security" })}
+      >
+        Open security center
+      </button>
       <article>
         <div className="row">
           <h2>Profile</h2>

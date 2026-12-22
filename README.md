@@ -2,6 +2,10 @@
 
 A local personal planner built with React, TypeScript, ASP.NET Core 10 and PostgreSQL. The garden rewards daily habits. The clock connects your schedule to the current time. Task classification runs in the browser.
 
+## Phase 14 · Identity and security
+
+Start from version 0.13.0. Read the [upgrade, recovery and deployment guide](IDENTITY.md) before launching. Security is available in the sidebar. Local mode stays on loopback. Optional email and Google sign-in require server configuration.
+
 ## Phase 13 · Life OS 2.0
 
 Use the Phase 12 (0.12.0) tree. Close other Life OS tabs, stop the previous server, apply the patch and launch with `./Start.ps1 -Rebuild` and the same database option as before. The update uses existing account JSON and the separate Finance API. No new database tables or npm packages are required.

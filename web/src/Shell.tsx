@@ -10,6 +10,7 @@ import {
 import type { Workspace } from "./planner";
 const icons: Record<string, string> = {
   ...paths,
+  Security: "M12 2 3 6v6q0 6 9 10 9-4 9-10V6ZM8 12l3 3 5-6",
   Settings:
     "M3 6h3m4 0h11M3 17h11m4 0h3M10 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M18 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
   menu: "M3 4h18v16H3zM9 4v16",
@@ -191,6 +192,7 @@ export function Shell({
           {names.map((k) => link(k, short))}
         </div>
       ))}
+      {link("Security", short)}
       {link("Settings", short)}
     </>
   );

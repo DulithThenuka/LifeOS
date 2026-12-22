@@ -1,5 +1,6 @@
 import { initial, type Workspace } from "./planner";
 type Snapshot = {
+  identityVersion?:number;
   owner: string;
   username: string;
   revision: number;

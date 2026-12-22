@@ -1,0 +1,350 @@
+.idEntry {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  width: 100%;
+  padding: 34px 5%;
+  background:
+    radial-gradient(ellipse at 30% 15%, #e4dcff, transparent 60%),
+    linear-gradient(135deg, #f4f1fc, #fdfaf6);
+}
+.idEntry section {
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  width: min(1050px, 100%);
+  border: 1px solid white;
+  overflow: hidden;
+  border-radius: 30px;
+  box-shadow: 0 30px 88px #3321601c;
+  background: white;
+}
+.idLandscape {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 45px;
+  min-height: 610px;
+  background: linear-gradient(150deg, #eeeaff, #f4d1e7);
+}
+.idLandscape > div svg {
+  height: 49%;
+  width: 185%;
+  position: absolute;
+  right: -18%;
+  bottom: 0;
+  mask-image: linear-gradient(transparent, black 29%);
+  z-index: -1;
+}
+.idLandscape img {
+  width: 39px;
+  border-radius: 13px;
+}
+.idLandscape h1 {
+  font-size: clamp(44px, 5vw, 72px);
+  line-height: 1;
+  margin: 52px 0 16px;
+}
+.idLandscape p {
+  color: #514568;
+}
+.idEntry form {
+  padding: clamp(30px, 4.5vw, 65px);
+  align-self: center;
+  min-width: 0;
+}
+.idEntry h2 {
+  font-size: clamp(32px, 3vw, 43px);
+  margin-top: 17px;
+  letter-spacing: -1.6px;
+}
+.idEntry form p,
+.idSecurity p,
+.idForm p {
+  color: var(--muted);
+  line-height: 1.55;
+  margin: 10px 0 17px;
+}
+.idEntry small,
+.idSecurity small,
+.idGuide small {
+  display: block;
+  margin: 6px 0;
+  line-height: 1.5;
+}
+.idEntry .osCheck {
+  font-weight: 400;
+  margin: 0;
+}
+.idEntry .row,
+.idForm .row {
+  margin-top: 15px;
+  flex-wrap: wrap;
+}
+.idEntry .row button {
+  padding: 5px 0;
+}
+.idEntry .wide,
+.idForm .wide {
+  margin-top: 16px;
+}
+.idGoogle {
+  display: block;
+  border: 1px solid var(--line);
+  padding: 12px;
+  text-align: center;
+  color: var(--ink);
+  border-radius: 12px;
+  text-decoration: none;
+  margin-top: 12px;
+}
+.idKicker {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+}
+.idForm [role="alert"],
+.idEntry [role="alert"] {
+  color: #b03951;
+  background: #fff1ee;
+  border-radius: 12px;
+  padding: 10px;
+  font-size: 14px;
+}
+.idAlert {
+  background: var(--soft);
+  color: var(--accent);
+  margin: 15px auto;
+}
+.idSecurity {
+  margin: 22px 0;
+}
+.idBanner,
+.idGuide,
+.idItem {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding: 20px;
+}
+.idBanner,
+.idGuide {
+  background: linear-gradient(118deg, var(--soft), var(--card));
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+.idBanner {
+  padding: 26px 32px;
+  justify-content: start;
+  color: var(--accent);
+}
+.idBanner small {
+  letter-spacing: 1.4px;
+  font-weight: 600;
+  font-size: 11px;
+}
+.idBanner h2 {
+  font-size: 32px;
+  color: var(--ink);
+}
+.idBanner p {
+  margin: 6px 0;
+}
+.idBanner button {
+  margin-left: auto;
+}
+.idGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.idGrid article p {
+  margin: 20px 0 9px;
+}
+.idSecurity .row {
+  flex-wrap: wrap;
+}
+.idSecurity a {
+  color: var(--accent);
+}
+.idSecurity article {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.idSecurity [role="status"] {
+  color: var(--accent);
+  padding: 14px;
+}
+.idItem {
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  padding: 15px 0 0;
+}
+.idItem span {
+  background: var(--soft);
+  color: var(--accent);
+  font-size: 13px;
+  padding: 7px 11px;
+  border-radius: 14px;
+}
+.idWarning {
+  border-left: 4px solid #e49667;
+}
+.idGuide {
+  margin: 15px 0;
+  padding: 13px 20px;
+  gap: 10px;
+}
+.idGuide progress {
+  display: block;
+  width: 100%;
+  height: 7px;
+  margin-top: 6px;
+}
+.osDialog code {
+  display: block;
+  margin: 15px 0;
+  padding: 14px;
+  background: var(--soft);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.osSettings > .idGuide {
+  margin: 0;
+}
+.osSettings > .soft {
+  margin: 0;
+}
+.osSide .osGroup {
+  margin-bottom: 7px;
+}
+.osSide nav button {
+  padding-block: 9px;
+}
+@media (max-width: 790px) {
+  .idEntry {
+    padding: 15px 4%;
+  }
+  .idEntry section,
+  .idGrid {
+    grid-template-columns: 100%;
+  }
+  .idLandscape {
+    min-height: 175px;
+    padding: 21px;
+  }
+  .idLandscape > div svg {
+    height: 100%;
+    width: 112%;
+    right: -5%;
+    mask-image: linear-gradient(90deg, transparent, black 65%);
+  }
+  .idLandscape h1 {
+    margin: 14px 0 0;
+    font-size: 37px;
+  }
+  .idLandscape p {
+    display: none;
+  }
+  .idEntry form {
+    padding: 23px;
+  }
+  .idEntry strong {
+    font-size: 22px;
+  }
+  .idLandscape img {
+    width: 31px;
+  }
+  .idGrid {
+    gap: 0;
+  }
+  .idBanner,
+  .idGuide {
+    padding: 16px;
+  }
+  .idBanner h2 {
+    font-size: 26px;
+  }
+  .idEntry .row {
+    font-size: 13px;
+  }
+}
+.idPass {
+  position: relative;
+}
+.idPass label {
+  display: block;
+}
+.idPass input {
+  padding-right: 72px;
+}
+.idPass .idReveal {
+  position: absolute;
+  right: 6px;
+  top: 29px;
+  height: 34px;
+  padding: 0 10px;
+  font-size: 13px;
+  background: transparent;
+  color: var(--accent);
+}
+.idReveal:hover {
+  background: var(--soft);
+}
+.idMeter {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.idMeter div {
+  display: flex;
+  gap: 4px;
+  margin: 8px 0;
+}
+.idMeter i {
+  background: var(--line);
+  height: 5px;
+  border-radius: 5px;
+  flex: 1;
+}
+.idMeter i[data-on="true"] {
+  background: var(--accent);
+}
+.idPending {
+  padding: 14px;
+  margin-bottom: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.idVerified {
+  align-self: center;
+  text-align: center;
+  padding: clamp(24px, 5vw, 58px);
+}
+.idVerified > span {
+  display: grid;
+  place-items: center;
+  margin: 0 auto 25px;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  font-size: 38px;
+  color: #16674f;
+  background: #dcf7ee;
+  box-shadow: 0 0 0 10px #f2fcf8;
+}
+.idVerified .idKicker {
+  justify-content: center;
+}
+.idVerified p {
+  color: var(--muted);
+  line-height: 1.6;
+  margin: 14px 0 24px;
+}

@@ -1,3 +1,4 @@
+import { Account, Security, ProfileGuide, Watch, route } from "./Identity";
 import { Shell } from "./Shell";
 import { Settings } from "./Settings";
 import { Home } from "./Home";
@@ -50,6 +51,7 @@ import "./brain.css";
 import "./focusStudio.css";
 import "./analytics.css";
 import "./shell.css";
+import "./identity.css";
 
 function I({ k, w = 18 }: { k: string; w?: number }) {
   return (
@@ -210,7 +212,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
   const [store] = useState(() => persistence(snapshot, report));
   const [db, setDb] = useState(store.initial);
   const [date, setDate] = useState(dateKey);
-  const [page, go] = useState("Today");
+  const [page, go] = useState(route === "link" ? "Security" : "Today");
   const [modal, open] = useState("");
   const [editing, setTask] = useState<Task>();
   const day = db.days[date] ?? empty();
@@ -599,39 +601,48 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
         stage={g.stage}
         trophies={() => open("Trophy shelf")}
       />
+      {snapshot.identityVersion && (
+        <Watch owner={snapshot.owner} page={page} go={go} />
+      )}
       <main className="osMain" key={page}>
-        {page !== "Settings" && page !== "Finance" && page !== "Analytics" && (
-          <div className="row dates">
-            <div>
-              <I k="Planner" />
-              {new Date(date + "T12:00").toLocaleDateString(
-                preferences.language === "si" ? "si-LK" : "en-US",
-                {
-                  weekday: "long",
-                  month: "long",
-                  day: "numeric",
-                },
-              )}
-            </div>
-            <button aria-label="Previous day" onClick={() => shift(-1)}>
-              <I k="prev" w={15} />
-            </button>
-            <button aria-label="Next day" onClick={() => shift(1)}>
-              <I k="next" w={15} />
-            </button>
-            {date !== dateKey() && (
-              <button className="link" onClick={() => setDate(dateKey())}>
-                Today
+        {page !== "Security" &&
+          page !== "Settings" &&
+          page !== "Finance" &&
+          page !== "Analytics" && (
+            <div className="row dates">
+              <div>
+                <I k="Planner" />
+                {new Date(date + "T12:00").toLocaleDateString(
+                  preferences.language === "si" ? "si-LK" : "en-US",
+                  {
+                    weekday: "long",
+                    month: "long",
+                    day: "numeric",
+                  },
+                )}
+              </div>
+              <button aria-label="Previous day" onClick={() => shift(-1)}>
+                <I k="prev" w={15} />
               </button>
-            )}
-            <button className="askLife" onClick={() => open("Life assistant")}>
-              <I k="star" w={16} /> Ask Life OS
-            </button>
-            <small className="sample" role="status">
-              {status}
-            </small>
-          </div>
-        )}
+              <button aria-label="Next day" onClick={() => shift(1)}>
+                <I k="next" w={15} />
+              </button>
+              {date !== dateKey() && (
+                <button className="link" onClick={() => setDate(dateKey())}>
+                  Today
+                </button>
+              )}
+              <button
+                className="askLife"
+                onClick={() => open("Life assistant")}
+              >
+                <I k="star" w={16} /> Ask Life OS
+              </button>
+              <small className="sample" role="status">
+                {status}
+              </small>
+            </div>
+          )}
         {failure && (
           <article role="alert">
             <b>
@@ -725,6 +736,9 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
                 : page}
           </h1>
         )}
+        {page === "Today" && !preferences.personal && (
+          <ProfileGuide {...shared} patch={patch} compact />
+        )}
         {page === "Today" ? (
           <Home
             {...shared}
@@ -737,6 +751,13 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
               Water: waterCard,
               Schedule: schedule,
             }}
+          />
+        ) : page === "Security" ? (
+          <Security
+            owner={snapshot.owner}
+            username={snapshot.username}
+            profile={preferences.personal}
+            status={status}
           />
         ) : page === "Settings" ? (
           <Settings
@@ -1038,154 +1059,6 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
   );
 }
 const root = createRoot(document.getElementById("root")!);
-function Account() {
-  const [register, setRegister] = useState(false);
-  const [legacy, setLegacy] = useState(false);
-  const [error, message] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [claim, setClaim] = useState(false);
-  useEffect(() => {
-    fetch("/api/setup")
-      .then((r) => r.json())
-      .then((s) => setLegacy(s.legacy))
-      .catch(() =>
-        message("Cannot check for an existing planner. Reload to try again."),
-      );
-  }, []);
-  async function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const form = new FormData(e.currentTarget);
-    if (register && form.get("password") !== form.get("confirm"))
-      return message("Passwords do not match.");
-    setBusy(true);
-    message("");
-    try {
-      const r = await fetch("/api/auth/" + (register ? "register" : "login"), {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "X-LifeOS": "3" },
-        body: JSON.stringify({
-          username: form.get("username"),
-          password: form.get("password"),
-          code: form.get("code"),
-        }),
-      });
-      if (r.ok) {
-        localStorage.setItem("lifeos.auth", String(Date.now()));
-        location.reload();
-        return;
-      }
-      if (r.status === 401) message("Check your username and password.");
-      else if (r.status === 429)
-        message("Please wait a minute before trying again.");
-      else message((await r.json()).error || "Please check your details.");
-    } catch {
-      message("Could not reach the server. Please try again.");
-    }
-    setBusy(false);
-  }
-  return (
-    <main className="entry">
-      <section>
-        <div className="hero">
-          <div className="art" dangerouslySetInnerHTML={{ __html: scene(4) }} />
-          <div className="intro">
-            <strong>
-              <I k="Habits" w={32} />
-              Life OS
-            </strong>
-            <h1>
-              Your day,
-              <br />
-              in bloom.
-            </h1>
-          </div>
-        </div>
-        <form key={String(register)} onSubmit={submit}>
-          <h2>{register ? "Create your account" : "Welcome back"}</h2>
-          <p>
-            {register
-              ? "Choose a username for this local planner."
-              : "Sign in to your personal planner."}
-          </p>
-          <label>
-            Username
-            <input
-              required
-              autoComplete="username"
-              name="username"
-              pattern="[a-zA-Z0-9._\-]{3,32}"
-              title="3–32 letters, numbers, periods, underscores or hyphens"
-            />
-          </label>
-          <label>
-            Password
-            <input
-              name="password"
-              type="password"
-              required
-              minLength={12}
-              maxLength={128}
-              autoComplete={register ? "new-password" : "current-password"}
-            />
-          </label>
-          {register && (
-            <>
-              <small>Use 12–128 characters.</small>
-              <label>
-                Confirm password
-                <input
-                  type="password"
-                  name="confirm"
-                  required
-                  autoComplete="new-password"
-                />
-              </label>
-              {legacy && (
-                <>
-                  <label className="inline">
-                    <input
-                      type="checkbox"
-                      checked={claim}
-                      onChange={(e) => setClaim(e.target.checked)}
-                    />
-                    Copy my Phase 02 planner
-                  </label>
-                  {claim && (
-                    <label>
-                      Import code
-                      <input name="code" required pattern="[A-Fa-f0-9]{16}" />
-                      <small>
-                        Use the code printed in your running Life OS terminal.
-                      </small>
-                    </label>
-                  )}
-                </>
-              )}
-            </>
-          )}
-          {error && <p role="alert">{error}</p>}
-          <button disabled={busy} className="primary wide">
-            {busy ? "Please wait…" : register ? "Create account" : "Sign in"}
-          </button>
-          <button
-            disabled={busy}
-            type="button"
-            className="link wide"
-            onClick={() => {
-              setRegister(!register);
-              message("");
-              setClaim(false);
-            }}
-          >
-            {register
-              ? "Already registered? Sign in"
-              : "New here? Create account"}
-          </button>
-        </form>
-      </section>
-    </main>
-  );
-}
 window.addEventListener("storage", (e) => {
   if (e.key === "lifeos.auth") location.reload();
 });
@@ -1198,25 +1071,28 @@ root.render(
     <div className="osSkeleton" />
   </main>,
 );
-load()
-  .then((snapshot) => root.render(<App snapshot={snapshot} />))
-  .catch((e) =>
-    root.render(
-      e.message === "login" ? (
-        <Account />
-      ) : (
-        <main>
-          <article>
-            <img src="/life192.png" width="64" alt="Life OS" />
-            <h2>Life OS is offline</h2>
-            <p>
-              Reconnect to your Life OS server to access your private workspace.
-            </p>
-            <button className="primary" onClick={() => location.reload()}>
-              Retry
-            </button>
-          </article>
-        </main>
+if (route === "reset" || route === "verify") root.render(<Account />);
+else
+  load()
+    .then((snapshot) => root.render(<App snapshot={snapshot} />))
+    .catch((e) =>
+      root.render(
+        e.message === "login" ? (
+          <Account />
+        ) : (
+          <main>
+            <article>
+              <img src="/life192.png" width="64" alt="Life OS" />
+              <h2>Life OS is offline</h2>
+              <p>
+                Reconnect to your Life OS server to access your private
+                workspace.
+              </p>
+              <button className="primary" onClick={() => location.reload()}>
+                Retry
+              </button>
+            </article>
+          </main>
+        ),
       ),
-    ),
-  );
+    );
