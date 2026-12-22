@@ -13,22 +13,31 @@ using NpgsqlTypes;
 var builder = WebApplication.CreateBuilder(args);
 var cfg = builder.Configuration;
 var origin = cfg["LifeOS:PublicUrl"]?.TrimEnd('/');
+var cloud = cfg.GetValue<bool>("Cloud:Render");
+if (cloud && string.IsNullOrEmpty(origin) && cfg["RENDER_EXTERNAL_HOSTNAME"] is { Length: >0 } host)
+    origin = "https://" + host;
+if (cloud && string.IsNullOrWhiteSpace(origin)) throw new InvalidOperationException("Missing public HTTPS origin.");
 var localHttps = cfg.GetValue<bool>("LifeOS:LocalHttps");
 if (localHttps && !string.IsNullOrWhiteSpace(origin))
     throw new InvalidOperationException("Select local HTTPS or a hosted public URL, not both.");
 if (localHttps) origin = "https://localhost:8443";
 var hosted = !string.IsNullOrWhiteSpace(origin);
 if (hosted && !localHttps && (!Uri.TryCreate(origin, UriKind.Absolute, out var uri) || uri.Scheme != "https" ||
-    uri.GetLeftPart(UriPartial.Authority) != origin || !File.Exists(cfg["Kestrel:Certificates:Default:Path"])))
+    uri.GetLeftPart(UriPartial.Authority) != origin || !cloud && !File.Exists(cfg["Kestrel:Certificates:Default:Path"])))
     throw new InvalidOperationException("Provide a canonical HTTPS origin and certificate.");
-builder.WebHost.UseUrls(localHttps ? "https://localhost:8443" : hosted ? "https://0.0.0.0:8443" : "http://127.0.0.1:5184");
+builder.Services.AddSignalR(o => o.MaximumReceiveMessageSize = 2048);
+builder.WebHost.UseUrls(cloud ? $"http://0.0.0.0:{cfg.GetValue("PORT",10000)}" : localHttps ? "https://localhost:8443" : hosted ? "https://0.0.0.0:8443" : "http://127.0.0.1:5184");
 builder.Logging.AddFilter("Microsoft.AspNetCore.Hosting.Diagnostics", LogLevel.Warning);
 var google = hosted && !string.IsNullOrWhiteSpace(cfg["Google:ClientId"]) && !string.IsNullOrWhiteSpace(cfg["Google:ClientSecret"]);
 builder.Services.AddDataProtection();
 builder.WebHost.ConfigureKestrel(o => o.Limits.MaxRequestBodySize = 5_000_000);
 var connection = builder.Configuration.GetConnectionString("LifeOS")
     ?? throw new InvalidOperationException("Set ConnectionStrings__LifeOS or run Start.ps1.");
+if (cloud && new NpgsqlConnectionStringBuilder(connection).SslMode != SslMode.VerifyFull)
+    throw new InvalidOperationException("Use SSL Mode=VerifyFull for the cloud database.");
 await using var source = NpgsqlDataSource.Create(connection);
+builder.Services.AddSingleton(source);
+if (cloud) await Cloud.Configure(builder.Services, cfg, source);
 await using (var init = source.CreateCommand("""
     CREATE TABLE IF NOT EXISTS lifeos_workspace (
       id smallint PRIMARY KEY CHECK (id=1), revision bigint NOT NULL DEFAULT 0,
@@ -124,12 +133,28 @@ async Task<bool> HasLegacy()
 var app = builder.Build();
 var access = new Access(source, app.Services.GetRequiredService<IDataProtectionProvider>(), cfg, google, origin);
 await access.Init(app);
+app.Use(Cloud.Observe);
+if (cloud) app.Use(async (context, next) =>
+{
+    // Render terminates HTTPS. Trust only the pinned origin, never forwarded Host.
+    if (context.Request.Path == "/live" && HttpMethods.IsGet(context.Request.Method))
+    {
+        await context.Response.WriteAsync("ok");
+        return;
+    }
+    if (context.Request.Headers["X-Forwarded-Proto"] != "https") { context.Response.StatusCode=403; return; }
+    context.Request.Scheme="https";
+    await next();
+});
 if (hosted) app.UseHsts();
 app.Use(async (context, next) =>
 {
     var r = context.Request;
     bool accepted = hosted ? r.IsHttps && string.Equals("https://" + r.Host, origin, StringComparison.OrdinalIgnoreCase)
         : r.Host.Host is "127.0.0.1" or "localhost";
+    if (r.Path.StartsWithSegments("/api/changes") && r.Headers.Origin.Count > 0 &&
+        !string.Equals(r.Headers.Origin, $"{r.Scheme}://{r.Host}", StringComparison.OrdinalIgnoreCase))
+        accepted = false;
     if (!accepted ||
         (r.Method is "POST" or "PUT" && r.Headers["X-LifeOS"] != "3"))
     {
@@ -148,13 +173,14 @@ app.UseRouting();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
+Cloud.Map(app);
 app.MapGet("/api/health", async () =>
 {
     await using var q = source.CreateCommand("SELECT 1");
     await q.ExecuteScalarAsync();
     return Results.Ok(new { service = "LifeOS", database = "connected" });
 });
-app.MapGet("/api/setup", async () => Results.Ok(new { legacy = !hosted && await HasLegacy(), google, mail = access.Mail }));
+app.MapGet("/api/setup", async () => Results.Ok(new { invite=cloud, legacy = !hosted && await HasLegacy(), google, mail = access.Mail }));
 app.MapPost("/api/auth/{actionName}", async (string actionName, Credentials input, HttpContext context) =>
 {
     var user = input.Username?.Trim().ToLowerInvariant() ?? "";
@@ -168,7 +194,9 @@ app.MapPost("/api/auth/{actionName}", async (string actionName, Credentials inpu
             : "Choose a username with 3–32 letters (A–Z), digits, dots, underscores or hyphens." });
     if (input.Password is not { Length: >= 12 and <= 128 })
         return Results.BadRequest(new { error = "Your Life OS password must contain 12–128 characters." });
-    bool import = actionName == "register" && !string.IsNullOrWhiteSpace(input.Code);
+    if (cloud && actionName=="register" && input.Code != cfg["Cloud:Invite"])
+        return Results.BadRequest(new {error="Check the private registration code."});
+    bool import = !cloud && actionName == "register" && !string.IsNullOrWhiteSpace(input.Code);
     if (import && (hosted || input.Code!.Trim().ToUpperInvariant() != code || !await HasLegacy()))
         return Results.BadRequest(new { error = "Check the local import code." });
     return await access.Login(context, user, input, actionName == "register", import);
@@ -192,7 +220,7 @@ app.MapPost("/api/logout", async (HttpContext c) =>
 app.MapGet("/api/workspace", async (ClaimsPrincipal user, CancellationToken ct) =>
 {
     await using var q = source.CreateCommand("""
-        SELECT json_build_object('owner',id,'username',username,'revision',revision,'state',state,'identityVersion',14)::text
+        SELECT json_build_object('owner',id,'username',username,'revision',revision,'state',state,'identityVersion',15)::text
         FROM lifeos_accounts WHERE id=$1
         """);
     q.Parameters.AddWithValue(Owner(user));
@@ -211,6 +239,7 @@ app.MapPut("/api/workspace", async (Update update, HttpContext context, Cancella
     cmd.Parameters.AddWithValue(update.Revision);
     cmd.Parameters.AddWithValue(owner);
     var revision = await cmd.ExecuteScalarAsync(ct);
+    if (revision != null) await Cloud.Notify(app, owner, "workspace");
     return revision == null ? Results.Conflict() : Results.Ok(new { revision });
 }).RequireAuthorization();
 app.MapGet("/api/finance", async (HttpContext context, CancellationToken ct) =>
@@ -223,7 +252,9 @@ app.MapPut("/api/finance", async (FinanceUpdate input, HttpContext context, Canc
 {
     var owner = Owner(context.User);
     if (context.Request.Headers["X-Workspace"] != owner.ToString()) return Results.Conflict();
-    return await Finance.Write(source, owner, input, ct);
+    var result = await Finance.Write(source, owner, input, ct);
+    if (result is IStatusCodeHttpResult { StatusCode: 200 }) await Cloud.Notify(app, owner, "finance");
+    return result;
 }).RequireAuthorization();
 app.MapGet("/api/copilot/key", async (HttpContext context, IDataProtectionProvider protection,
     IConfiguration config, CancellationToken ct) =>

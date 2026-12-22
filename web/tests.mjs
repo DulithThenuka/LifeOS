@@ -641,3 +641,17 @@ import * as shell13 from "./src/shellLogic.ts";
  assert.equal(notices(db,date).length,2);
  console.log("Passed shell search, widget ordering, preferences and reminder rules");
 }
+
+const {reconcile}=await import("./src/reconcile.ts");
+const prior={days:{d:{note:"",tasks:[],mood:""}}};
+const left={days:{d:{note:"left",tasks:[],mood:""}}};
+const right={days:{d:{note:"",tasks:[2],mood:"Great"}}};
+assert.deepEqual(JSON.parse(JSON.stringify(reconcile(prior,left,right).state)),{days:{d:{note:"left",tasks:[2],mood:"Great"}}});
+const competing={days:{d:{note:"right",tasks:[2],mood:"Great"}}};
+assert.deepEqual(reconcile(prior,left,competing).conflicts,["days / d / note"]);
+assert.equal(reconcile(prior,left,competing,false,true).state.days.d.note,"right");
+assert.equal(reconcile(prior,left,competing).state.days.d.note,"left");
+assert.deepEqual(reconcile(prior,left,right,true).conflicts,["Finance ledger"]);
+assert.deepEqual(reconcile(prior,left,left).conflicts,[]);
+assert.equal(reconcile({items:[1]},{items:[]},{items:[1,2]}).conflicts.length,1);
+console.log("Passed independent edits, manual choices, concurrent deletion and ledger conflicts");

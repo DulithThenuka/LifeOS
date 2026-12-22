@@ -1,0 +1,48 @@
+name: Encrypted PostgreSQL backup
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 20 * * *'
+permissions: {}
+concurrency:
+  group: private-postgres-backup
+  cancel-in-progress: false
+jobs:
+  backup:
+    if: github.ref == 'refs/heads/main' && vars.LIFEOS_BACKUPS == 'enabled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: lifeos-backup
+    steps:
+      - name: Install age
+        run: sudo apt-get update -qq && sudo apt-get install -y age
+      - name: Dump and check archive
+        env:
+          PGHOST: ${{ secrets.PGHOST }}
+          PGDATABASE: ${{ secrets.PGDATABASE }}
+          PGUSER: ${{ secrets.PGUSER }}
+          PGPASSWORD: ${{ secrets.PGPASSWORD }}
+          AGE_RECIPIENT: ${{ secrets.AGE_RECIPIENT }}
+        run: |
+          set -euo pipefail
+          umask 077
+          : "${PGHOST:?}" "${PGDATABASE:?}" "${PGUSER:?}" "${PGPASSWORD:?}" "${AGE_RECIPIENT:?}"
+          cd "$RUNNER_TEMP"
+          trap 'rm -f lifeos.dump' EXIT
+          docker run --rm -e PGHOST -e PGDATABASE -e PGUSER -e PGPASSWORD \
+            -e PGSSLMODE=verify-full -e PGSSLROOTCERT=system -e PGCONNECT_TIMEOUT=15 \
+            postgres:18-bookworm pg_dump -w -Fc --no-owner --no-acl > lifeos.dump
+          docker run --rm -i postgres:18-bookworm pg_restore --list <lifeos.dump >/dev/null
+          age -r "$AGE_RECIPIENT" -o lifeos.dump.age lifeos.dump
+      - name: Upload ciphertext to a private S3-compatible bucket
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_ACCESS_KEY }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_SECRET_KEY }}
+          AWS_DEFAULT_REGION: ${{ vars.BACKUP_REGION || 'auto' }}
+          ENDPOINT: ${{ secrets.BACKUP_ENDPOINT }}
+          BUCKET: ${{ secrets.BACKUP_BUCKET }}
+        run: |
+          set -euo pipefail
+          [[ "$ENDPOINT" == https://* ]]
+          aws --endpoint-url "$ENDPOINT" s3 cp --only-show-errors "$RUNNER_TEMP/lifeos.dump.age" \
+            "s3://${BUCKET:?}/lifeos/$(date -u +%Y-%m-%d)-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.dump.age"
