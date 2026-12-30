@@ -80,3 +80,22 @@ in the profile menu.
 
 Try completing the last habit with Pour a glass. Check Full bloom,
 then remove one glass and confirm the ring, plant and XP update.
+
+## Phase 16.5 · Glasshouse Garden
+
+Choose Visit garden beside Daily habits on Today or Habits. Select a
+flower, then use + or − to change that habit on the selected date.
+The Water plant button plays an effect without logging a drink or earning XP.
+Future days are read-only. Manage workout and breathing session minutes
+in Wellness. Gardens hold four habits per bed. Use the arrows for more.
+
+Scene changes last until you leave. Pick a season and light, pause
+movement, or use full screen where supported. Escape dismisses the scene
+panel or leaves the garden. Device reduced motion takes priority.
+
+Your account's existing XP lights the lantern path at 100, adds water
+lilies at 200 and grows a flowering orchard at 300. Undoing activity
+can hide those features again. There is no separate garden save.
+
+To verify, log the final glass in the garden, check the new total on
+Today, reload, then undo it. Check that watering alone leaves XP unchanged.

@@ -1,3 +1,4 @@
+import { BotanicalWorld } from "./BotanicalWorld";
 import { Lake } from "./Lake";
 import { Sync } from "./Sync";
 import { Account, Security, Watch, route } from "./Identity";
@@ -400,6 +401,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
     <article>
       <div className="row">
         <h2>Daily habits</h2>
+        <BotanicalWorld key={date} habits={db.habits} day={day} date={date} future={date > today} reduce={!!db.preferences?.reduce} xp={g.xp} adjust={adjust} />
         <button
           className="link"
           onClick={() => (page === "Today" ? go("Habits") : open("New habit"))}

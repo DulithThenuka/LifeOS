@@ -704,3 +704,14 @@ assert.deepEqual(gardenSummary(plot,{0:8,1:8,2:8,3:4}),{complete:3,total:4,perce
 assert.equal(gardenSummary(plot,{0:7,1:8,2:8,3:4}).percent,50);
 assert.equal(gardenSummary([],{}).percent,0);
 console.log("Passed species selection, growth stages, partial days and reversals");
+
+import { worldAt, beds } from "./src/gardenWorld.ts";
+assert.equal(worldAt(99).lanterns, false);
+assert.equal(worldAt(100).lanterns, true);
+assert.equal(worldAt(200).lilies, true);
+assert.equal(worldAt(300).orchard, true);
+assert.equal(worldAt(299).orchard, false);
+assert.equal(worldAt(400).next, undefined);
+assert.deepEqual(beds(5, 7), {index:4, start:4, page:2, pages:2});
+assert.equal(beds(4, 4).start, 0);
+console.log("Passed botanical world unlocks, reversal and bed navigation");
