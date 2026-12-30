@@ -1,0 +1,711 @@
+body.dark:has(.lvScene) {
+  --bg: #151425;
+  --card: #24233b;
+  --muted: #c0bed7;
+  --line: #383650;
+  background:
+    radial-gradient(ellipse at 27% 24%, #302242, transparent 58%), var(--bg);
+  background-attachment: fixed;
+}
+.lvScene.hero.landscape {
+  min-height: clamp(315px, 26vw, 395px);
+  background: #142441;
+  color: white;
+  align-items: flex-start;
+  padding: 3.2% 4% 95px;
+}
+.lvScene.hero:before {
+  display: none;
+}
+.lvScene.landscape:after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(95deg, #0b173950, transparent 72%);
+}
+.lvScene > .panorama {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  z-index: -2;
+}
+.lvScene.landscape .intro {
+  max-width: 62%;
+  text-shadow: 0 2px 14px #122044aa;
+}
+.lvScene.landscape .intro h1 {
+  font: normal clamp(40px, 4vw, 70px)/1.08 Georgia;
+  letter-spacing: -0.047em;
+  color: white;
+}
+.lvScene.landscape .intro p {
+  background: none;
+  color: #fff;
+  padding: 0;
+  margin: 9px 0 19px;
+  font-size: 15px;
+  text-shadow: 0 1px 4px #18223f;
+}
+.lvScene .heroBtns button,
+.lvPick,
+.lvScene.landscape .levelBtn {
+  backdrop-filter: blur(18px);
+  background: #15193673;
+  color: white;
+  border: 1px solid #ffffff5e;
+  border-radius: 30px;
+  padding: 11px 17px;
+  font-size: 13px;
+}
+.osRoot .lvScene.landscape .primary {
+  background: #fffaf1;
+  color: #292338;
+}
+.lvScene .levelBtn:hover,
+.lvPick:hover {
+  color: white;
+  background: #242344bb;
+}
+.lvPick {
+  position: absolute;
+  right: 18px;
+  top: 16px;
+  z-index: 3;
+  gap: 8px;
+  display: flex;
+  align-items: center;
+  padding: 9px 14px;
+}
+.lvScene.landscape .meadow {
+  left: 3%;
+  width: 34%;
+  justify-content: flex-start;
+}
+.lvScene.landscape .phaseDial,
+.lvOriginal.landscape .phaseDial {
+  right: 3%;
+  top: 57%;
+  width: min(17%, 198px);
+}
+dialog.lvDialog {
+  width: min(510px, 94vw);
+  max-height: 90dvh;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 24px;
+  padding: 22px;
+  margin: auto;
+  overflow: auto;
+}
+.lvDialog::backdrop {
+  background: #10173291;
+  backdrop-filter: blur(6px);
+}
+.lvChoices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 18px 0;
+}
+.lvChoices button {
+  display: block;
+  padding: 4px 4px 9px;
+  font-size: 13px;
+  border: 1px solid var(--line);
+}
+.lvChoices canvas,
+.lvClassic {
+  width: 100%;
+  height: 84px;
+  border-radius: 9px;
+  display: block;
+  margin-bottom: 8px;
+}
+.lvClassic {
+  background:
+    radial-gradient(circle at 67% 37%, #fffcc0 10%, transparent 11%),
+    linear-gradient(155deg, transparent 59%, #797ab0 60% 72%, #3b406a 73%),
+    linear-gradient(#bbb8ef, #ffdcc2 60%, #919bc5 61%);
+}
+.lvChoices [aria-pressed="true"],
+.lvTimes [aria-pressed="true"] {
+  background: var(--soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.lvDialog label {
+  display: flex;
+  align-items: center;
+  margin: 14px 0;
+  gap: 10px;
+}
+.lvDialog .primary {
+  width: 100%;
+}
+.lvTimes,
+.lvTools,
+.lvSplit,
+.lvTrail form,
+.lvShelf form {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.lvTimes {
+  flex-wrap: wrap;
+}
+.lvTimes button {
+  padding: 9px;
+  font-size: 13px;
+}
+.lvDialog p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 12px 0;
+}
+.lvPair .osTileHabits {
+  grid-column: auto;
+}
+@media (min-width: 1031px) {
+  .lvPair {
+    grid-template-columns: minmax(0, 1.83fr) minmax(305px, 1fr);
+  }
+}
+.lvPair .osTileHabits article,
+.osTileWater article {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px;
+}
+.lvPair .tiles {
+  gap: 10px;
+  flex: 1;
+}
+.lvPair .tile {
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.lvPair .tile b {
+  margin: 36px 0 5px;
+}
+.lvPair .tile .flower {
+  top: 27px;
+  right: 3px;
+}
+.lvPair .tile .streak {
+  font-size: 10px;
+}
+.dark .osTile .tile {
+  background:
+    radial-gradient(
+      ellipse at 100% 90%,
+      color-mix(in srgb, var(--t) 16%, transparent),
+      transparent 65%
+    ),
+    linear-gradient(135deg, #ffffff08, transparent), var(--shade);
+  box-shadow: inset 0 0 0 1px #ffffff18;
+  color: var(--t);
+}
+.dark .osTile .tile b {
+  color: #fff;
+}
+.dark .osTile .tile .track {
+  background: #ffffff26;
+}
+.dark .osTile .tile .track div {
+  background: var(--t);
+  box-shadow: 0 0 10px var(--t);
+}
+.dark .osTile .tile .round {
+  background: #13142f66;
+  color: white;
+}
+.dark .osTile .tile .round:last-child {
+  background: var(--t);
+  color: #271f3b;
+  box-shadow: 0 0 18px color-mix(in srgb, var(--t) 50%, transparent);
+}
+.t0 {
+  --shade: #223f5b;
+}
+.t1 {
+  --shade: #4b3665;
+}
+.t2 {
+  --shade: #204546;
+}
+.t3 {
+  --shade: #5b3447;
+}
+.dark .waterbox {
+  background: radial-gradient(
+    ellipse at 50% 120%,
+    #447baf,
+    #2c375a 65%,
+    #252742
+  );
+  color: #fff;
+}
+.dark .waterbox .primary {
+  background: #c5e9ff;
+  color: #1b294a;
+}
+.dark .waterbox .round {
+  color: white;
+  background: #ffffff24;
+}
+.osTileWater .glass {
+  height: 150px;
+  filter: drop-shadow(0 12px 18px #76ceff4d);
+}
+.osTileSleep .lvSleep,
+.osTileBookshelf .lvShelf {
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.lvSleep {
+  background:
+    radial-gradient(ellipse at 55% 38%, #534682, transparent 66%),
+    linear-gradient(150deg, #16173e, #363060);
+}
+.lvSleep input[type="range"] {
+  width: 100%;
+  padding: 0;
+  accent-color: #ffe8a4;
+  margin: 0 0 10px;
+}
+.lvArc {
+  position: relative;
+  width: 184px;
+  height: 92px;
+  margin: 20px auto 0;
+  text-align: center;
+  border-radius: 125px 125px 0 0;
+  border: dashed 1px #e5dcff85;
+  border-bottom: 0;
+}
+.lvArc span {
+  height: 92px;
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform-origin: bottom;
+  transition: transform 0.18s;
+}
+.lvArc span:before {
+  content: "";
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  left: -14px;
+  top: -14px;
+  background: #fff5cb;
+  border-radius: 100%;
+  box-shadow: 0 0 30px #ffda87;
+}
+.lvArc b {
+  font: 32px Georgia;
+  display: block;
+  margin-top: 32px;
+}
+.lvArc small {
+  color: #e7defe;
+}
+.lvFields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.lvFields label {
+  color: #e2dff7;
+  font-size: 12px;
+}
+.lvFields input,
+.lvFields select,
+.lvShelf input,
+.lvSave,
+.lvShelf form button {
+  color: white;
+  min-width: 0;
+  width: 100%;
+  background: #ffffff18;
+  padding: 9px 6px;
+  border: 1px solid #ffffff27;
+  border-radius: 10px;
+  color-scheme: dark;
+}
+.lvFields select option {
+  background: #2c2845;
+}
+.lvSave {
+  margin-top: 10px;
+}
+.lvShelf {
+  background:
+    linear-gradient(90deg, #28152b45, transparent 45%, #321c2188),
+    repeating-linear-gradient(3deg, #ffffff04 0 1px, transparent 1px 6px),
+    linear-gradient(#573431, #b47a4d 71%, #512d2d);
+}
+.lvBooks {
+  height: 180px;
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  border-bottom: 11px solid #c5895c;
+  box-shadow:
+    0 6px 0 #53281d,
+    0 16px 13px #170d1e73;
+  margin-bottom: 21px;
+  padding: 0 6%;
+  position: relative;
+}
+.lvBooks button {
+  writing-mode: vertical-rl;
+  text-align: left;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  min-width: 0;
+  width: 45px;
+  padding: 15px 4px;
+  display: block;
+  box-shadow:
+    inset 4px 0 6px #ffffff30,
+    inset -6px 0 6px #0004,
+    3px 0 4px #30182270;
+  border-radius: 5px 5px 1px 1px;
+  color: #fff5db;
+  font: 15px Georgia;
+  background-image: linear-gradient(
+    transparent 6%,
+    #ffdda9 6% 7%,
+    transparent 7% 89%,
+    #ffdda9 89% 90%,
+    transparent 90%
+  );
+}
+.lvBooks button:hover,
+.lvBooks button:focus-visible {
+  transform: translateY(-10px);
+  color: white;
+}
+.lvShelf form input {
+  padding: 10px;
+}
+.lvShelf form input::placeholder {
+  color: #ffeede;
+}
+.lvShelf form button {
+  width: auto;
+  white-space: nowrap;
+  padding: 10px 16px;
+}
+.lvShelf p {
+  color: white;
+  align-self: center;
+  line-height: 1.6;
+}
+.lvPlant {
+  margin-left: auto;
+  margin-right: 5px;
+  position: relative;
+  min-width: 45px;
+  height: 43px;
+  background: linear-gradient(95deg, #fff4dd, #be967d);
+  border-radius: 2px 2px 13px 13px;
+}
+.lvPlant i {
+  position: absolute;
+  bottom: 100%;
+  left: 12px;
+  background: linear-gradient(105deg, #729955, #123b3b);
+  width: 18px;
+  height: 64px;
+  border-radius: 90% 0;
+  transform-origin: bottom;
+}
+.lvPlant i:first-child {
+  transform: rotate(-50deg);
+  height: 50px;
+}
+.lvPlant i:last-child {
+  transform: rotate(30deg);
+  height: 43px;
+}
+.lvTrail .lvTimes {
+  margin-bottom: 12px;
+}
+.lvSplit {
+  justify-content: space-between;
+}
+.lvTerrain {
+  width: 42%;
+  max-width: 185px;
+}
+.lvTrail form input {
+  min-width: 0;
+  flex: 1;
+}
+.lvTrail form button {
+  white-space: nowrap;
+}
+.lvTrail .lvPack {
+  display: flex;
+  gap: 12px;
+  margin: 12px 0;
+  align-items: center;
+}
+.lvYoga select {
+  margin: 6px 0 15px;
+}
+@media (max-width: 1030px) {
+  .lvPair .osTileHabits {
+    grid-column: 1/-1;
+  }
+  .lvScene.landscape .intro {
+    max-width: 75%;
+  }
+  .lvScene.hero.landscape {
+    padding: 63px 26px 90px;
+  }
+}
+@media (max-width: 700px) {
+  .lvScene.hero.landscape {
+    min-height: 360px;
+    padding: 63px 18px 130px;
+    display: block;
+  }
+  .lvScene.landscape .intro,
+  .lvScene.landscape .intro h1 {
+    max-width: 100%;
+    width: 100%;
+  }
+  .lvScene.landscape .intro h1 {
+    font-size: 36px;
+  }
+  .lvScene.landscape .intro p {
+    font-size: 12px;
+  }
+  .lvScene .heroBtns button,
+  .lvScene.landscape .levelBtn {
+    padding: 10px 11px;
+    font-size: 12px;
+  }
+  .lvScene.landscape .phaseDial,
+  .lvOriginal.landscape .phaseDial {
+    position: absolute;
+    top: auto;
+    bottom: 10px;
+    right: 12px;
+    width: 110px;
+    transform: none;
+  }
+  .lvScene.landscape .meadow {
+    width: 47%;
+  }
+  .lvPair .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lvTools {
+    gap: 1px;
+  }
+  .osCustom .lvTools button {
+    font-size: 11px;
+    padding: 8px;
+  }
+  .osCustom h2 {
+    font-size: 26px;
+  }
+  .osTileSleep .lvSleep {
+    padding: 16px;
+  }
+  .lvFields {
+    grid-template-columns: 1fr 1fr;
+  }
+  .lvFields label:last-child {
+    grid-column: 1/-1;
+  }
+  .lvChoices {
+    grid-template-columns: 1fr 1fr;
+  }
+  .lvDialog .lvTimes {
+    gap: 0;
+  }
+}
+@media (max-width: 700px) {
+  .lvScene.landscape:after {
+    background: linear-gradient(#10173752, #0f204c75 40%, transparent 68%);
+  }
+  .lvOriginal.landscape:has(.phaseDial) {
+    padding-bottom: 132px;
+  }
+}
+.lvDialog .lvChoices button:hover {
+  transform: none;
+}
+.lvDialog .lvChoices canvas {
+  pointer-events: none;
+}
+.lvDialog label input[type="checkbox"],
+.lvPack input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  flex: none;
+}
+.lvDialog .row h2 {
+  font: normal 30px Georgia;
+}
+.lvDialog .primary:hover {
+  color: var(--ink);
+  background: var(--soft);
+}
+.lvArc {
+  touch-action: none;
+  cursor: grab;
+}
+.lvArc:active {
+  cursor: grabbing;
+}
+.lvArc span:before {
+  touch-action: none;
+}
+.lvArc b,
+.lvArc small {
+  user-select: none;
+}
+.lvPair .tile .flower {
+  top: 35px;
+  right: 7px;
+  width: 29px;
+}
+.lvDialog label {
+  justify-content: flex-start;
+}
+@media (min-width: 701px) and (max-width: 1030px) {
+  .lvPair {
+    grid-template-columns: 1fr 1fr;
+  }
+  .lvFields {
+    grid-template-columns: 1fr 1fr;
+  }
+  .lvFields label:last-child {
+    grid-column: 1/-1;
+  }
+}
+
+/* Keep the daily controls visible on shorter laptop displays. */
+.osMain .dates .idAlert {
+  margin: 0 0 0 12px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.osCustom .idGuide {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  gap: 10px;
+  font-size: 12px;
+}
+.osCustom .idGuide progress {
+  height: 4px;
+  margin-top: 3px;
+}
+.osCustom .idGuide .soft {
+  padding: 7px 10px;
+  font-size: 12px;
+}
+.osCustom .lvTools {
+  margin-left: auto;
+}
+.lvDialog h3 {
+  font: 21px Georgia;
+  margin: 17px 0 6px;
+}
+.lvDialog .lvTimes button {
+  font-size: 12px;
+  padding: 8px;
+}
+@media (min-width: 1024px) and (max-height: 900px) {
+  .osMain .dates {
+    margin: 10px 0;
+  }
+  .osMain .lvScene.hero.landscape {
+    min-height: clamp(230px, 34vh, 302px);
+    padding: 2.8% 4% 46px;
+  }
+  .osMain .lvScene.landscape .intro h1 {
+    font-size: clamp(38px, 3.5vw, 55px);
+  }
+  .osMain .lvScene .intro p {
+    margin: 6px 0 13px;
+    font-size: 14px;
+  }
+  .osMain .lvScene .meadow svg {
+    height: 42px;
+    width: 42px;
+  }
+  .osMain .osCustom {
+    margin: 11px 0;
+  }
+  .osMain .osCustom h2 {
+    font-size: 27px;
+  }
+  .osMain .lvPair .osTileHabits article,
+  .osMain .osTileWater article {
+    padding: 15px 18px;
+  }
+  .osMain .lvPair .tiles {
+    margin-top: 8px;
+  }
+  .osMain .lvPair .tile {
+    padding: 11px;
+  }
+  .osMain .lvPair .tile .flower {
+    top: 27px;
+    width: 25px;
+  }
+  .osMain .lvPair .tile b {
+    margin: 24px 0 3px;
+  }
+  .osMain .lvPair .tile .track {
+    margin: 9px 0;
+  }
+  .osMain .osTileWater .glass {
+    height: 130px;
+  }
+}
+@media (max-width: 1150px) {
+  .osMain .dates {
+    flex-wrap: wrap;
+  }
+  .osMain .dates .idAlert {
+    margin: 0;
+  }
+  .osCustom {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 740px) {
+  .osCustom .idGuide {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .osMain .dates .idAlert {
+    order: 5;
+  }
+  .osCustom .lvTools {
+    margin-left: 0;
+  }
+}

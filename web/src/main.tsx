@@ -18,7 +18,7 @@ import { Assistant } from "./Assistant";
 import { Dial, Schedule } from "./Schedule";
 import { suggest } from "./planner";
 import { Water, Flower, Forest, Trophies, Breathe } from "./Garden";
-import { growth, skyAt, periods } from "./growth";
+import { growth, skyAt } from "./growth";
 import {
   useEffect,
   useRef,
@@ -53,6 +53,10 @@ import "./focusStudio.css";
 import "./analytics.css";
 import "./shell.css";
 import "./identity.css";
+import { Picker, Sleep, Shelf, Trails } from "./Living";
+import { Panorama } from "./Panorama";
+import { viewOf } from "./views";
+import "./living.css";
 
 function I({ k, w = 18 }: { k: string; w?: number }) {
   return (
@@ -325,7 +329,9 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
   useEffect(() => {
     if (page === "Today") setDate(today);
   }, [today, page]);
-  const sky = preview === "Auto" ? skyAt(hour) : preview;
+  const themeView = viewOf(db.preferences?.view);
+  const classic = themeView === "Classic";
+  const sky = preview === "Auto" ? (db.dark ? "Night" : skyAt(hour)) : preview;
   const art = useMemo(() => scene(0, sky), [sky]);
   const g = useMemo(() => growth(db, today), [db, today]);
   const [reward, flash] = useState("");
@@ -614,7 +620,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
         stage={g.stage}
         trophies={() => open("Trophy shelf")}
       />
-      {snapshot.identityVersion && (
+      {page !== "Today" && snapshot.identityVersion && (
         <Watch owner={snapshot.owner} page={page} go={go} />
       )}
       <main className="osMain" key={page}>
@@ -651,6 +657,9 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
               >
                 <I k="star" w={16} /> Ask Life OS
               </button>
+              {page === "Today" && snapshot.identityVersion && (
+                <Watch owner={snapshot.owner} page={page} go={go} />
+              )}
               <small className="sample" role="status">
                 {status}
               </small>
@@ -658,19 +667,29 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
           )}
         <Sync store={store} details={page === "Settings"} />
         {page === "Today" || page === "Habits" ? (
-          <section className={"hero landscape " + sky}>
-            <div className="art" dangerouslySetInnerHTML={{ __html: art }} />
-            <div className="sky-switch" aria-label="Landscape preview">
-              {["Auto", ...periods].map((k) => (
-                <button
-                  aria-pressed={preview === k}
-                  key={k}
-                  onClick={() => setPreview(k)}
-                >
-                  {k}
-                </button>
-              ))}
-            </div>
+          <section
+            className={
+              "hero landscape " + sky + (classic ? " lvOriginal" : " lvScene")
+            }
+          >
+            {classic ? (
+              <div className="art" dangerouslySetInnerHTML={{ __html: art }} />
+            ) : (
+              <Panorama
+                atmosphere={preferences.atmosphere}
+                view={themeView}
+                sky={sky}
+                still={preferences.reduce}
+              />
+            )}
+            <Picker
+              db={db}
+              pref={pref}
+              preview={preview}
+              choose={setPreview}
+              toggle={() => patch({ dark: !db.dark })}
+              home={page === "Today"}
+            />
             <div className="meadow">
               {db.habits.slice(0, 16).map((h, i) => (
                 <Flower
@@ -680,7 +699,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
                 />
               ))}
             </div>
-            {page === "Today" && (
+            {page === "Today" && (preferences.dial ?? classic) && (
               <Dial
                 day={day}
                 time={clock}
@@ -699,7 +718,9 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
                       : hour < 17
                         ? "afternoon"
                         : "evening") +
-                    (db.name ? ", " + db.name : "")
+                    (db.name && db.name.trim().toLowerCase() !== "user"
+                      ? ", " + db.name
+                      : "")
                   : "Your habit garden"}
               </h1>
               <p>
@@ -734,14 +755,38 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
                 : page}
           </h1>
         )}
-        {page === "Today" && !preferences.personal && (
-          <ProfileGuide {...shared} patch={patch} compact />
-        )}
         {page === "Today" ? (
           <Home
             {...shared}
+            profile={
+              !preferences.personal && (
+                <ProfileGuide {...shared} patch={patch} compact />
+              )
+            }
             parts={{
               Habits: habits,
+              Sleep: (
+                <Sleep
+                  {...shared}
+                  day={day}
+                  update={update}
+                  key={date + JSON.stringify(day.wellbeing?.sleep)}
+                />
+              ),
+              Explore: (
+                <Trails {...shared} day={day} update={update} key={date} />
+              ),
+              Bookshelf: (
+                <Shelf
+                  {...shared}
+                  create={(title) => {
+                    const lib = db.brain ?? blank(),
+                      note = { ...fresh(today, "Bookshelf"), title };
+                    patch({ brain: { ...lib, notes: [note, ...lib.notes] } });
+                    jump({ page: "Notes", name: title, id: note.id });
+                  }}
+                />
+              ),
               Agenda: agenda,
               Garden: wellness,
               Focus: <QuickFocus timer={timer} open={() => go("Focus")} />,

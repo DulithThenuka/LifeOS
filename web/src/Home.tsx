@@ -322,7 +322,9 @@ function Brief({ db, today, owner, jump }: Shared) {
     </article>
   );
 }
-export function Home(props: Shared & { parts: Record<string, ReactNode> }) {
+export function Home(
+  props: Shared & { profile?: ReactNode; parts: Record<string, ReactNode> },
+) {
   const { db, today, pref, parts, jump, owner } = props,
     p = db.preferences ?? {};
   const [editing, edit] = useState(false);
@@ -422,10 +424,22 @@ export function Home(props: Shared & { parts: Record<string, ReactNode> }) {
     <>
       <div className="row osCustom">
         <h2>My day</h2>
-        <button className="soft" onClick={() => edit(!editing)}>
-          <Icon k="Settings" size={16} />
-          {editing ? "Done editing" : "Customize"}
-        </button>
+        {props.profile}
+        <div className="lvTools">
+          <button
+            className="link"
+            onClick={() => {
+              if (confirm("Reset widget order and show all widgets?"))
+                pref({ order: order(), hidden: [] });
+            }}
+          >
+            Reset layout
+          </button>
+          <button className="soft" onClick={() => edit(!editing)}>
+            <Icon k="Settings" size={16} />
+            {editing ? "Done editing" : "Customize"}
+          </button>
+        </div>
       </div>
       {editing && (
         <div className="osArrange">
@@ -480,7 +494,18 @@ export function Home(props: Shared & { parts: Record<string, ReactNode> }) {
           </button>
         </div>
       )}
-      <section className="osWidgets">
+      <section
+        className={
+          "osWidgets" +
+          (names[0] === "Habits" &&
+          names[1] === "Water" &&
+          !hidden.includes("Water") &&
+          !hidden.includes("Habits") &&
+          parts.Water
+            ? " lvPair"
+            : "")
+        }
+      >
         {names
           .filter((k) => !hidden.includes(k) && widgets[k])
           .map((k) => (

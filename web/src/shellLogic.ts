@@ -9,9 +9,13 @@ export const pages = groups
   .flatMap((g) => g.slice(1))
   .concat("Settings", "Security");
 export const widgets = [
-  "Briefing",
-  "Agenda",
   "Habits",
+  "Water",
+  "Bookshelf",
+  "Sleep",
+  "Agenda",
+  "Explore",
+  "Briefing",
   "Weather",
   "Deadlines",
   "Notes",
@@ -19,7 +23,6 @@ export const widgets = [
   "Wellness",
   "Schedule",
   "Focus",
-  "Water",
   "Journal",
   "Garden",
 ];
@@ -30,6 +33,9 @@ export const accents = {
   Berry: ["#a63b70", "#ffabd3"],
 };
 export type Preferences = {
+  view?: import("./views").View;
+  atmosphere?: import("./views").Atmosphere;
+  dial?: boolean;
   personal?: {
     interests: string;
     lifestyle: string;
@@ -153,6 +159,13 @@ export function validPrefs(p: Preferences) {
     p &&
     typeof p === "object" &&
     !Array.isArray(p) &&
+    (p.view === undefined ||
+      ["Village", "Camp", "Lotus", "Lanterns", "Classic"].includes(p.view)) &&
+    (p.atmosphere === undefined ||
+      ["Scene default", "Clear", "Snow", "Rain", "Aurora"].includes(
+        p.atmosphere,
+      )) &&
+    (p.dial === undefined || typeof p.dial === "boolean") &&
     [p.order, p.hidden, p.read].every(
       (a) =>
         a === undefined ||

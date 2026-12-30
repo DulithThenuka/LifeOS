@@ -655,3 +655,25 @@ assert.deepEqual(reconcile(prior,left,right,true).conflicts,["Finance ledger"]);
 assert.deepEqual(reconcile(prior,left,left).conflicts,[]);
 assert.equal(reconcile({items:[1]},{items:[]},{items:[1,2]}).conflicts.length,1);
 console.log("Passed independent edits, manual choices, concurrent deletion and ledger conflicts");
+
+import {restMinutes,viewOf} from "./src/views.ts";
+{
+ assert.equal(restMinutes(-90,0),15)
+ assert.equal(restMinutes(0,-90),360)
+ assert.equal(restMinutes(90,0),720)
+ assert.equal(viewOf("classic"),"Village")
+ assert.equal(viewOf("Camp"),"Camp")
+ assert.equal(shell13.validPrefs({view:"Camp",dial:false}),true)
+ assert.equal(shell13.validPrefs({view:"untrusted"}),false)
+ assert.deepEqual(shell13.order().slice(0,4),["Habits","Water","Bookshelf","Sleep"])
+ assert.deepEqual(shell13.order(["Notes","Focus"]).slice(0,2),["Notes","Focus"])
+ console.log("Passed scene selection, preferences, layout migration and sleep dial checks")
+}
+
+import {effectFor} from "./src/views.ts";
+assert.equal(effectFor("Village","Morning","Scene default"),"Snow")
+assert.equal(effectFor("Camp","Night","Scene default"),"Sparks")
+assert.equal(effectFor("Camp","Night","Aurora"),"Aurora")
+assert.equal(effectFor("Camp","Morning","Aurora"),"Clear")
+assert.equal(shell13.validPrefs({atmosphere:"Rain"}),true)
+assert.equal(shell13.validPrefs({atmosphere:"unknown"}),false)
