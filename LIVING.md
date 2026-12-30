@@ -99,3 +99,29 @@ can hide those features again. There is no separate garden save.
 
 To verify, log the final glass in the garden, check the new total on
 Today, reload, then undo it. Check that watering alone leaves XP unchanged.
+
+## Phase 16.6 · Cinematic garden
+
+Open Today or Habits → Visit garden → Scene. Auto uses Eco when the
+viewport is narrower than 600 px at selection, the browser reports four
+or fewer logical cores, or reported device memory is under 4 GB. Otherwise
+it starts in Balanced. Six successive rendered frames more than 110 ms
+apart trigger an Eco fallback in Auto. Explicit 3D choices override this
+speed check. Invalid WebGL contexts and load failures fall back to Eco.
+
+Balanced and High load Three.js on demand. Use + Glasshouse to move in
+and Garden view to pull back. Mouse movement gently turns the camera.
+High adds a moving shadow map, denser foliage and a larger reflection
+buffer. The main drawing buffer is capped at about 0.95 or 2.1 megapixels.
+Rendering pauses on hidden tabs. With reduced motion camera changes are
+instant and the lake is still. Choose Rain in Winter for snowfall.
+Eco keeps the original 2D scene, without the 3D zoom.
+
+Graphics and scene choices apply to the current visit. Changing light,
+season, quality, motion or unlock tier may reset the camera. Habit
+progress, logging, XP and the calendar continue to use the existing data.
+No database changes or remote graphics assets are required.
+
+For a local check, compare Eco and Balanced, move the camera, switch to
+Night, log and undo a glass, then leave and refresh. Also check selection
+and scene switching with reduced motion enabled and WebGL unavailable.

@@ -7,6 +7,8 @@ import { minutesFor } from "./wellbeing";
 import { beds, seasons, skies, worldAt, type Season, type Sky } from "./gardenWorld";
 import { paintHouse } from "./glasshouse";
 import "./world.css";
+import {CinemaView} from "./CinemaView";
+import {qualities,profile,type Quality} from "./cinemaSettings";
 
 type Props = {
   habits: Habit[];
@@ -36,6 +38,16 @@ function Retreat({habits,day,date,future,reduce,xp,adjust,leave}: Props & {leave
   const [panel,toggle]=useState(false);
   const [quiet,pause]=useState(reduce);
   const [water,pour]=useState(0);
+  const [quality,qualitySet]=useState<Quality>("Auto");
+  const [failure,setFailure]=useState(false);
+  const [systemQuiet,setSystemQuiet]=useState(()=>matchMedia("(prefers-reduced-motion: reduce)").matches);
+  useEffect(()=>{
+    const mq=matchMedia("(prefers-reduced-motion: reduce)");
+    const update=()=>setSystemQuiet(mq.matches);
+    mq.addEventListener("change",update);
+    return ()=>mq.removeEventListener("change",update);
+  },[]);
+  const mode=failure?"Eco":profile(quality,window.innerWidth,navigator.hardwareConcurrency,(navigator as Navigator & {deviceMemory?:number}).deviceMemory);
   const [full,expand]=useState(false);
   const [notice,tell]=useState("");
   const {index,start,page,pages}=beds(habits.length,which);
@@ -58,12 +70,13 @@ function Retreat({habits,day,date,future,reduce,xp,adjust,leave}: Props & {leave
   },[]);
   useEffect(()=>{
     let timer=0;
+    if(mode!=="Eco")return;
     const draw=()=>paintHouse(art.current!,branches.current!,sky,season,xp);
     draw();
     const resize=()=>{clearTimeout(timer);timer=window.setTimeout(draw,120)};
     window.addEventListener("resize",resize);
     return ()=>{window.removeEventListener("resize",resize);clearTimeout(timer)};
-  },[sky,season,xp]);
+  },[sky,season,xp,mode]);
   useEffect(()=>{
     const before=old.current;
     old.current={complete,level:world.level};
@@ -82,11 +95,12 @@ function Retreat({habits,day,date,future,reduce,xp,adjust,leave}: Props & {leave
   }
   return <dialog ref={frame} aria-label="Botanical garden" className={"bw"+(quiet?" bwStill":"")}
     onCancel={e=>{e.preventDefault();if(panel)toggle(false);else leave()}}>
-    <canvas ref={art} width="1600" height="900" aria-hidden="true"/>
+    {mode==="Eco"?<><canvas ref={art} width="1600" height="900" aria-hidden="true"/>
     <canvas ref={branches} className="bwTrees" width="1280" height="720" aria-hidden="true"/>
+    </>:<CinemaView auto={quality==="Auto"} sky={sky} season={season} xp={Math.min(world.level-1,3)*100} high={mode==="High"} quiet={quiet||systemQuiet} failed={()=>{setFailure(true);tell("Switched to Eco for compatibility")}}/>}
     <div className="bwMist" aria-hidden="true"/>
-    <div className="bwAir" aria-hidden="true">
-      {Array.from({length:sky==="Rain"?68:35},(_,i)=>
+    <div className={"bwAir"+(sky==="Rain"&&season==="Winter"?" cwSnow":"")} aria-hidden="true">
+      {Array.from({length:sky==="Rain"?96:35},(_,i)=>
         <i key={i} className={sky==="Rain"?"drop":sky==="Night"?"fly":season==="Winter"?"flake":i%7?"petal":"wing"}
           style={{left:(i*37%107-5)+"%",top:(i*51%79+9)+"%",animationDelay:-(i*1.23)+"s","--speed":(1+i%7*.11)} as CSSProperties}/>)}
     </div>
@@ -104,7 +118,10 @@ function Retreat({habits,day,date,future,reduce,xp,adjust,leave}: Props & {leave
       <div>{skies.map(s=><button key={s} aria-pressed={sky===s} onClick={()=>setSky(s)}>{s}</button>)}</div>
       <small>Season</small>
       <div>{seasons.map(s=><button key={s} aria-pressed={season===s} onClick={()=>setSeason(s)}>{s}</button>)}</div>
-      <button onClick={()=>pause(!quiet)}>{quiet?"Allow motion":"Pause motion"}</button>
+      <small>Graphics · {mode}</small>
+      <div>{qualities.map(q=><button key={q} aria-pressed={quality===q} onClick={()=>{setFailure(false);qualitySet(q)}}>{q}</button>)}</div>
+      {failure&&<p>Eco is active because 3D was slow or unavailable.</p>}
+      {systemQuiet?<p>Device reduced motion is on.</p>:<button onClick={()=>pause(!quiet)}>{quiet?"Allow motion":"Pause motion"}</button>}
       <p>{world.next?world.next+" unlocks at "+world.level*100+" XP":"All garden features unlocked"}</p>
       <p>Watering is just for play. Use + to log a habit.</p>
       <button onClick={()=>toggle(false)}>Done</button>
