@@ -693,3 +693,14 @@ assert.deepEqual([...shell13.mobileTabs, ...shell13.morePages].sort(), [...shell
 assert.ok(shell13.morePages.includes("Focus") && shell13.morePages.includes("Notes"));
 assert.ok(shell13.validPrefs({accent:"Bloom",collapsed:true}));
 console.log("Passed Bloom mobile navigation coverage and accent selection");
+
+import { plantFor, phaseOf, gardenSummary, species } from "./src/botany.ts";
+const plot = [ "water", "Journal", "move", "mind" ].map((ic,id)=>({ic,id,target:8}));
+assert.deepEqual(plot.map(plantFor),species);
+assert.equal(plantFor({id:45,ic:"Habits",species:"Pink cosmos"}),"Pink cosmos");
+assert.equal(plantFor({id:45,ic:"Habits",species:"unknown"}),"Lavender");
+assert.deepEqual([0,.1,.4,.7,.75,1,1.1].map(phaseOf),[0,1,2,2,3,4,4]);
+assert.deepEqual(gardenSummary(plot,{0:8,1:8,2:8,3:4}),{complete:3,total:4,percent:75});
+assert.equal(gardenSummary(plot,{0:7,1:8,2:8,3:4}).percent,50);
+assert.equal(gardenSummary([],{}).percent,0);
+console.log("Passed species selection, growth stages, partial days and reversals");

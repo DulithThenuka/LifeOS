@@ -1,58 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { growth } from "./growth";
 type Progress = ReturnType<typeof growth>;
-export function Flower({ i, ratio }: { i: number; ratio: number }) {
-  const color = ["#84caff", "#b49aff", "#fe8c9f", "#ffbd52", "#ff96c3"][i % 5];
-  return (
-    <svg className="flower" viewBox="0 0 48 70" aria-hidden>
-      <g
-        style={{
-          transformOrigin: "24px 68px",
-          transform: "scale(" + (0.55 + ratio * 0.45) + ")",
-          transition: "transform .6s",
-        }}
-      >
-        <path
-          d="M24 70Q19 46 24 21"
-          stroke="#438860"
-          strokeWidth="3"
-          fill="none"
-        />
-        <path d="M23 59Q9 60 5 44Q21 44 23 59" fill="#81ba77" />
-        <path d="M22 49Q24 33 41 35Q38 49 22 49" fill="#45a582" />
-        {ratio >= 1 ? (
-          <g className="bloom">
-            {Array.from({ length: 8 }, (_, j) => (
-              <ellipse
-                key={j}
-                cx="24"
-                cy="11"
-                rx="6"
-                ry="10"
-                fill={color}
-                stroke="#ffffff55"
-                transform={"rotate(" + 45 * j + " 24 22)"}
-              />
-            ))}
-            <circle
-              cx="24"
-              cy="22"
-              r="7.5"
-              fill="#ffdf79"
-              stroke="#dd8d44"
-              strokeWidth="2"
-            />
-          </g>
-        ) : (
-          <path
-            d="M24 30Q7 27 22 10Q38 23 24 30"
-            fill={ratio ? color : "#94bf78"}
-          />
-        )}
-      </g>
-    </svg>
-  );
-}
 export function Water({
   value,
   target,
@@ -74,24 +22,36 @@ export function Water({
     <article className="waterbox">
       <div className="row">
         <h2>Drink water</h2>
-        <b>
+        <b aria-live="polite">
           {value} of {target} glasses
         </b>
       </div>
       <svg className="glass" viewBox="0 0 300 161" aria-hidden>
         <defs>
           <linearGradient id="liquid" x2="0" y2="1">
-            <stop stopColor="#7bceff" />
-            <stop offset="1" stopColor="#4487d5" />
+            <stop stopColor="#b9ffff" />
+            <stop offset=".32" stopColor="#55d6ff" />
+            <stop offset="1" stopColor="#2972de" />
           </linearGradient>
+          <linearGradient id="crystal">
+            <stop stopColor="white" stopOpacity=".65" />
+            <stop offset=".23" stopColor="#95e5ff" stopOpacity=".25" />
+            <stop offset=".58" stopColor="white" stopOpacity=".08" />
+            <stop offset="1" stopColor="#87d7fa" stopOpacity=".55" />
+          </linearGradient>
+          <radialGradient id="glowWater">
+            <stop stopColor="#5acaff" stopOpacity=".55" />
+            <stop offset="1" stopColor="#68d8ff" stopOpacity="0" />
+          </radialGradient>
           <clipPath id="rim">
             <path d="M94 55L106 145Q150 157 194 145L206 55Z" />
           </clipPath>
         </defs>
+        <ellipse cx="150" cy="101" rx="115" ry="83" fill="url(#glowWater)" />
         <ellipse cx="151" cy="150" rx="69" ry="8" fill="#569be733" />
         <path
           d="M92 53L104 146Q150 160 196 146L208 53Z"
-          fill="#ffffff73"
+          fill="url(#crystal)"
           stroke="#98bfe0"
           strokeWidth="2"
         />
@@ -105,14 +65,39 @@ export function Water({
               transition: "transform .8s ease-in-out",
             }}
           >
-            <path fill="url(#liquid)" d="M86 0Q116 -8 150 0T215 0V120H86Z" />
+            <path
+              className="blueWave"
+              fill="#3a93eb"
+              d="M46 0q26 -8 52 0t52 0t52 0t52 0V120H46Z"
+            />
+            <path
+              className="blueWave frontWave"
+              fill="url(#liquid)"
+              d="M46 1q26 8 52 0t52 0t52 0t52 0V120H46Z"
+            />
+            <ellipse cx="150" cy="2" rx="54" ry="5" fill="#efffff75" />
+            {Array.from({ length: 14 }, (_, i) => (
+              <circle
+                key={i}
+                className="fizz"
+                cx={114 + ((i * 19) % 73)}
+                cy={11 + ((i * 31) % 70)}
+                r={1 + (i % 3) * 0.65}
+                fill="#ffffff6b"
+                stroke="#ffffffa3"
+                style={{
+                  animationDelay: -i * 0.71 + "s",
+                  animationDuration: 2.6 + (i % 4) * 0.45 + "s",
+                }}
+              />
+            ))}
             {[115, 142, 171].map((x, i) => (
               <rect
                 key={x}
                 x={x}
                 y="2"
-                width="21"
-                height="21"
+                width="16"
+                height="16"
                 rx="5"
                 fill="#fff9"
                 transform={"rotate(" + (i === 1 ? 22 : -17) + " " + x + " 8)"}
@@ -130,6 +115,15 @@ export function Water({
           strokeWidth="2"
         />
         <path d="M104 64L112 128" stroke="white" strokeWidth="4" opacity=".7" />
+        {[0, 1, 2, 3].map((i) => (
+          <path
+            key={i}
+            d={"M" + (197 - i * 2) + " " + (75 + i * 18) + "h-9"}
+            stroke="white"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+        ))}
         <g key={pour}>
           {pour > 0 && (
             <path

@@ -1,4 +1,4 @@
-# LifeOS 0.16.3-beta.1 • Living dashboard
+# LifeOS 0.16.4-beta.1 • Living dashboard
 
 This frontend patch targets the Phase 15 merge 4fc34f82bb5817730c96c270060c67ecae14f9eb. It does not publish a release, modify the database schema, change Render configuration or transfer your local records. See CLOUD.md for the separate hosting workflow. The local and cloud databases are independent.
 
@@ -68,3 +68,15 @@ For a quick check, open More → Focus, return to Today, change the theme,
 then increase and decrease Water. Check that the glass and habit agree.
 On a narrow screen, open More and rotate or resize to desktop width.
 The sheet should close and the sidebar should become available.
+
+## Phase 16.4 · Living Garden
+
+Each habit grows from seed to sprout, bud, bloom and glowing bloom as you
+log progress. Choose a flower when creating a habit. The plants in Today
+and the landscape use the same daily entries. Undoing progress also
+reverses growth. The My day ring tracks completed habits, while the XP
+in the greeting counts habit rewards for that day. Find profile setup
+in the profile menu.
+
+Try completing the last habit with Pour a glass. Check Full bloom,
+then remove one glass and confirm the ring, plant and XP update.
