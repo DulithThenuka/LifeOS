@@ -157,7 +157,12 @@ const modes: Record<string, string> = {
 };
 export function Account() {
   const [mode, set] = useState(Object.hasOwn(modes, route) ? route : "login"),
-    [info, read] = useState({ legacy: false, google: false, mail: false }),
+    [info, read] = useState({
+      invite: false,
+      legacy: false,
+      google: false,
+      mail: false,
+    }),
     [msg, say] = useState(
       route === "google-failed"
         ? "Google sign-in was cancelled or failed."
@@ -293,6 +298,17 @@ export function Account() {
               )}
             {(register || mode === "reset") && (
               <>{password("Confirm password", "confirm")}</>
+            )}
+            {register && info.invite && (
+              <label>
+                Private registration code
+                <input
+                  name="code"
+                  required
+                  type="password"
+                  autoComplete="off"
+                />
+              </label>
             )}
             {register && info.legacy && (
               <>

@@ -2,6 +2,10 @@
 
 A local personal planner built with React, TypeScript, ASP.NET Core 10 and PostgreSQL. The garden rewards daily habits. The clock connects your schedule to the current time. Task classification runs in the browser.
 
+## Phase 15 · Cloud and device sync
+
+See [the deployment and recovery guide](CLOUD.md) for the Render Blueprint, separate database, private registration, backup workflow and mobile setup. Local mode still works independently. Open Settings to check sync. Keep your signed-in tab open until disconnected edits are saved.
+
 ## Phase 14 · Identity and security
 
 Start from version 0.13.0. Read the [upgrade, recovery and deployment guide](IDENTITY.md) before launching. Security is available in the sidebar. Local mode stays on loopback. Optional email and Google sign-in require server configuration.

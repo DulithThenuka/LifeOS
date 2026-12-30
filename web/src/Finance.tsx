@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, useMemo } from "react";
+import type { SyncStore } from "./storage";
+import { useEffect, useState, useMemo } from "react";
 import { dateKey } from "./planner";
 import { MoneyEditor, type Editor } from "./MoneyEditor";
 import {
@@ -32,11 +33,11 @@ function download(name: string, body: string, type: string) {
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 3000);
 }
-export function Finance({ owner, today }: { owner: string; today: string }) {
-  const [db, set] = useState<Ledger>(blankLedger),
-    [status, show] = useState("Loading accounts…");
-  const revision = useRef(-1),
-    saving = useRef(false);
+export function Finance({ store, today }: { store: SyncStore; today: string }) {
+  const channel = store.ledger();
+  const db = channel?.state() ?? blankLedger(),
+    status = channel?.message() || store.financeError() || "Loading accounts…";
+
   const [month, go] = useState(today.slice(0, 7)),
     [currency, change] = useState("LKR");
   const [form, edit] = useState<Editor>(),
@@ -46,32 +47,12 @@ export function Finance({ owner, today }: { owner: string; today: string }) {
     [wallet, account] = useState(""),
     [selected, day] = useState(""),
     [query, search] = useState("");
-  const headers = {
-    "X-LifeOS": "3",
-    "X-Workspace": owner,
-    "Content-Type": "application/json",
-  };
   useEffect(() => {
-    let alive = true;
-    fetch("/api/finance", { headers, cache: "no-store" })
-      .then(async (r) => {
-        if (!r.ok) throw Error();
-        const data = await r.json();
-        if (!alive) return;
-        revision.current = data.revision;
-        if (data.state) {
-          set(data.state);
-          change(data.state.wallets[0]?.currency ?? "LKR");
-        }
-        show("Finance synced");
-      })
-      .catch(() => {
-        if (alive) show("Unable to load finance. Reload or sign in again.");
-      });
-    return () => {
-      alive = false;
-    };
-  }, [owner]);
+    void store.openFinance();
+  }, [store]);
+  useEffect(() => {
+    if (channel) change(channel.state().wallets[0]?.currency ?? "LKR");
+  }, [channel]);
   function reset() {
     group("");
     account("");
@@ -84,37 +65,12 @@ export function Finance({ owner, today }: { owner: string; today: string }) {
     reset();
   }
   async function commit(next: Ledger, c = currency, m = month) {
-    if (saving.current) return;
-    saving.current = true;
-    show("Saving finance…");
+    if (!channel || channel.state() !== db)
+      throw Error("Finance changed. Reopen the editor.");
     warn("");
-    try {
-      const r = await fetch("/api/finance", {
-        method: "PUT",
-        headers,
-        body: JSON.stringify({ state: next, revision: revision.current }),
-      });
-      if (!r.ok)
-        throw Error(
-          r.status === 409
-            ? "Data changed in another tab. Reload before retrying."
-            : r.status === 413
-              ? "Ledger size limit reached."
-              : r.status === 400
-                ? "Check the amounts, dates and account details."
-                : "Unable to save. Check your sign-in.",
-        );
-      revision.current = (await r.json()).revision;
-      set(next);
-      edit(undefined);
-      navigate(m, c);
-      show("Finance saved");
-    } catch (e) {
-      show("Save not confirmed");
-      throw e;
-    } finally {
-      saving.current = false;
-    }
+    channel.write(next);
+    edit(undefined);
+    navigate(m, c);
   }
   const s = useMemo(
     () => summaryFor(db, currency, month),
@@ -209,7 +165,7 @@ export function Finance({ owner, today }: { owner: string; today: string }) {
             </span>
             <button
               className="soft"
-              disabled={saving.current}
+              disabled={!!channel?.conflict()}
               onClick={() => {
                 if (
                   !confirm(
@@ -314,7 +270,12 @@ export function Finance({ owner, today }: { owner: string; today: string }) {
       </div>
     </article>
   );
-  if (revision.current < 0) return <article>{status}</article>;
+  if (!channel)
+    return (
+      <article>
+        {status} <button onClick={store.retry}>Retry</button>
+      </article>
+    );
   return (
     <section className="cash">
       <div className="cashTop">

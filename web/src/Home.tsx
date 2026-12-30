@@ -113,23 +113,34 @@ function Money({ today, owner }: { today: string; owner: string }) {
     [currency, choose] = useState("LKR");
   useEffect(() => {
     const c = new AbortController();
-    fetch("/api/finance", {
-      headers: { "X-LifeOS": "3", "X-Workspace": owner },
-      cache: "no-store",
-      signal: c.signal,
-    })
-      .then(async (r) => {
-        if (!r.ok) throw Error();
-        const { state } = await r.json();
-        if (!c.signal.aborted) {
-          set(state ?? blankLedger());
-          choose(state?.wallets[0]?.currency ?? "LKR");
-        }
+    let revision = -1;
+    function refresh(e?: Event) {
+      if (e && (e as CustomEvent<number>).detail <= revision) return;
+      fetch("/api/finance", {
+        headers: { "X-LifeOS": "3", "X-Workspace": owner },
+        cache: "no-store",
+        signal: c.signal,
       })
-      .catch(() => {
-        if (!c.signal.aborted) fail(true);
-      });
-    return () => c.abort();
+        .then(async (r) => {
+          if (!r.ok) throw Error();
+          const { state, revision: next } = await r.json();
+          if (next <= revision) return;
+          revision = next;
+          if (!c.signal.aborted) {
+            set(state ?? blankLedger());
+            choose(state?.wallets[0]?.currency ?? "LKR");
+          }
+        })
+        .catch(() => {
+          if (!c.signal.aborted) fail(true);
+        });
+    }
+    refresh();
+    window.addEventListener("lifeos-finance", refresh);
+    return () => {
+      c.abort();
+      window.removeEventListener("lifeos-finance", refresh);
+    };
   }, [owner]);
   const totals = ledger && summaryFor(ledger, currency, today.slice(0, 7));
   const fmt = (n: number) =>

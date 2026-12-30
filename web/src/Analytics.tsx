@@ -450,23 +450,34 @@ export function Analytics({
     [customize, custom] = useState(false);
   useEffect(() => {
     const c = new AbortController();
-    fetch("/api/finance", {
-      cache: "no-store",
-      headers: { "X-Workspace": owner, "X-LifeOS": "3" },
-      signal: c.signal,
-    })
-      .then(async (r) => {
-        if (!r.ok) throw Error();
-        const { state } = await r.json();
-        if (!c.signal.aborted) {
-          set(state ?? blankLedger());
-          choose(state?.wallets[0]?.currency ?? "LKR");
-        }
+    let revision = -1;
+    function refresh(e?: Event) {
+      if (e && (e as CustomEvent<number>).detail <= revision) return;
+      fetch("/api/finance", {
+        cache: "no-store",
+        headers: { "X-Workspace": owner, "X-LifeOS": "3" },
+        signal: c.signal,
       })
-      .catch(() => {
-        if (!c.signal.aborted) fail(true);
-      });
-    return () => c.abort();
+        .then(async (r) => {
+          if (!r.ok) throw Error();
+          const { state, revision: next } = await r.json();
+          if (next <= revision) return;
+          revision = next;
+          if (!c.signal.aborted) {
+            set(state ?? blankLedger());
+            choose(state?.wallets[0]?.currency ?? "LKR");
+          }
+        })
+        .catch(() => {
+          if (!c.signal.aborted) fail(true);
+        });
+    }
+    refresh();
+    window.addEventListener("lifeos-finance", refresh);
+    return () => {
+      c.abort();
+      window.removeEventListener("lifeos-finance", refresh);
+    };
   }, [owner]);
   const idx = useMemo(() => indexDays(db, ledger, cur), [db, ledger, cur]);
   const { a, b, s, prev, year, goals, records } = useMemo(() => {

@@ -187,7 +187,8 @@ sealed class Access(NpgsqlDataSource source, IDataProtectionProvider keys, IConf
         return Results.NoContent();
     }
 
-    public bool Mail => !string.IsNullOrWhiteSpace(config["Mail:Host"]) && !string.IsNullOrWhiteSpace(config["Mail:From"])
+    public bool Mail => !string.IsNullOrWhiteSpace(config["Mail:ResendKey"]) && !string.IsNullOrWhiteSpace(config["Mail:From"])
+        || !string.IsNullOrWhiteSpace(config["Mail:Host"]) && !string.IsNullOrWhiteSpace(config["Mail:From"])
         || publicUrl == null && !string.IsNullOrWhiteSpace(config["Mail:LocalPickup"]);
     async Task Send(string address, string purpose, string token)
     {
@@ -213,6 +214,16 @@ sealed class Access(NpgsqlDataSource source, IDataProtectionProvider keys, IConf
                 return;
             }
 
+            if (config["Mail:ResendKey"] is { Length: > 0 } key)
+            {
+                stage = "HTTPS email submission";
+                using var clientHttp = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false });
+                clientHttp.DefaultRequestHeaders.Authorization = new("Bearer", key);
+                using var result = await clientHttp.PostAsJsonAsync("https://api.resend.com/emails",
+                    new { from, to = new[] { address }, subject=title, text=body }, ct);
+                result.EnsureSuccessStatusCode();
+                return;
+            }
             using var message = new MimeMessage();
             message.From.Add(MailboxAddress.Parse(from));
             message.To.Add(MailboxAddress.Parse(address));

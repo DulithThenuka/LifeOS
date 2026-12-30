@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: lifeos-personal
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    region: singapore
+    plan: free
+    branch: main
+    autoDeployTrigger: checksPass
+    healthCheckPath: /live
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: Cloud__Render
+        value: "true"
+      - key: Cloud__Invite
+        generateValue: true
+      - key: Cloud__KeyPfx
+        sync: false
+      - key: ConnectionStrings__LifeOS
+        sync: false

@@ -1,3 +1,4 @@
+import { Sync } from "./Sync";
 import { Account, Security, ProfileGuide, Watch, route } from "./Identity";
 import { Shell } from "./Shell";
 import { Settings } from "./Settings";
@@ -211,6 +212,18 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
   const [status, report] = useState("PostgreSQL connected");
   const [store] = useState(() => persistence(snapshot, report));
   const [db, setDb] = useState(store.initial);
+  const [, redraw] = useState(0);
+  useEffect(() => {
+    const off = store.subscribe(() => {
+      setDb(store.workspace.state());
+      redraw((n) => n + 1);
+    });
+    const stop = store.start();
+    return () => {
+      off();
+      stop();
+    };
+  }, [store]);
   const [date, setDate] = useState(dateKey);
   const [page, go] = useState(route === "link" ? "Security" : "Today");
   const [modal, open] = useState("");
@@ -544,7 +557,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
       />
     </article>
   );
-  const failure = status.includes("failed") || status.startsWith("Conflict");
+  const failure = store.pending();
   useEffect(() => {
     document.body.classList.toggle("dark", db.dark);
   }, [db.dark]);
@@ -643,22 +656,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
               </small>
             </div>
           )}
-        {failure && (
-          <article role="alert">
-            <b>
-              Your edits are still in this tab. Export them before reloading.
-            </b>
-            <div className="actions">
-              <button onClick={() => backup(db)}>Export JSON</button>
-              {!status.startsWith("Conflict") && (
-                <button onClick={store.retry}>Retry</button>
-              )}
-              <button onClick={() => location.reload()}>
-                Reload saved data
-              </button>
-            </div>
-          </article>
-        )}
+        <Sync store={store} details={page === "Settings"} />
         {page === "Today" || page === "Habits" ? (
           <section className={"hero landscape " + sky}>
             <div className="art" dangerouslySetInnerHTML={{ __html: art }} />
@@ -765,6 +763,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
             username={snapshot.username}
             status={status}
             revision={store.revision}
+            pending={store.pending}
             patch={patch}
             account={() => open("Your space")}
           />
@@ -847,7 +846,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
             xp={g.xp}
           />
         ) : page === "Finance" ? (
-          <Finance owner={snapshot.owner} today={today} />
+          <Finance store={store} today={today} />
         ) : page === "Copilot" ? (
           <Copilot
             key={jumpId}
@@ -921,6 +920,8 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
                           },
                         });
                         if (!result.ok && result.status !== 409) throw Error();
+                        store.workspace.discard();
+                        store.ledger()?.discard();
                         localStorage.setItem("lifeos.auth", String(Date.now()));
                         location.reload();
                       } catch {
