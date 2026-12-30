@@ -715,3 +715,20 @@ assert.equal(worldAt(400).next, undefined);
 assert.deepEqual(beds(5, 7), {index:4, start:4, page:2, pages:2});
 assert.equal(beds(4, 4).start, 0);
 console.log("Passed botanical world unlocks, reversal and bed navigation");
+
+import { profile, frameScale } from "./src/cinemaSettings.ts";
+assert.equal(profile("Auto", 390, 8), "Eco");
+assert.equal(profile("Auto", 1920, 4), "Eco");
+assert.equal(profile("Auto", 1440, 8, 2), "Eco");
+assert.equal(profile("Auto", 1440, 8, 8), "Balanced");
+assert.equal(profile("High", 390, 2), "High");
+assert.equal(profile("Eco", 1600, 16), "Eco");
+for (const high of [true, false]) {
+  const scale = frameScale(3840, 2160, 2, high);
+  assert.ok(3840 * 2160 * scale ** 2 <= (high ? 2100001 : 950001));
+}
+console.log("Passed cinematic graphics selection and render pixel limits");
+import { slowFrames } from "./src/cinemaSettings.ts";
+assert.equal(slowFrames(4, Infinity), 0);
+assert.equal(slowFrames(5, 120), 6);
+assert.equal(slowFrames(5, 40), 0);

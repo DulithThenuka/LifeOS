@@ -1,7 +1,7 @@
 {
   "name": "lifeos-web",
   "private": true,
-  "version": "0.16.5-beta.1",
+  "version": "0.16.6-beta.1",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
@@ -17,11 +17,13 @@
     "gsap": "3.13.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
-    "spectral.js": "3.0.0"
+    "spectral.js": "3.0.0",
+    "three": "0.180.0"
   },
   "devDependencies": {
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
+    "@types/three": "0.180.0",
     "typescript": "5.9.3",
     "vite": "7.3.8"
   }

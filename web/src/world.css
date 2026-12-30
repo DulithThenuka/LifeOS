@@ -125,3 +125,76 @@ dialog.bw {
   .bw *, .bw *::before, .bw *::after { animation:none!important; }
   .bwAir { display:none; }
 }
+
+.cwStage,.bw .cwStage canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.bw .cwZoom { position:absolute; z-index:2; right:4vw; top:calc(4vh + 58px); border:var(--line); background:#08172a75; backdrop-filter:blur(12px); font-size:12px; min-height:32px; }
+.bw .cwZoom:is(:hover,[aria-pressed=true]) {background:#102539e6;color:#fff6df}
+.bw .bwAir.cwSnow .drop { width:5px; height:5px; border-radius:50%; background:#fffe; animation:bwPetal calc(6s * var(--speed)) linear infinite; }
+.bw .bwAir .drop:nth-child(3n) {opacity:.55; height:18px}
+.bw .bwAir.cwSnow .drop:nth-child(3n) {height:3px;width:3px}
+.bw .bwAir .drop:nth-child(5n) {filter:blur(1px)}
+.bw header { pointer-events:none }
+.bw header nav {pointer-events:auto;backdrop-filter:blur(14px)}
+.bw .bwPanel { z-index:4; }
+.bw .bwNote {z-index:3;pointer-events:none}
+@media(max-width:760px) and (min-height:571px) { .bw .cwZoom{top:21px;left:3vw;right:auto} }
+@media(max-height:570px) { .bw .cwZoom{top:67px;right:2vw} }
+.bw.bwStill .bwAir {display:none}
+@media(prefers-reduced-motion:reduce){.bw .bwAir {display:none}}
+
+/* Leave the Scene panel its own column and anchor each flower on a lily pad. */
+.bw .bwBeds button {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.bw .bwPlant {
+  isolation: isolate;
+  margin-bottom: 9px;
+}
+.bw .bwPlant::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  bottom: -3px;
+  transform: translateX(-50%);
+  width: min(75%, 14vh);
+  height: clamp(9px, 2.3vh, 23px);
+  border-radius: 50%;
+  background: conic-gradient(from 110deg, transparent 14deg, #235a53 15deg, #64ab80 135deg, #408571 220deg, #204b4c);
+  box-shadow: 0 3px 0 #0c353cb3, 0 6px 8px #09162780, inset 0 1px 1px #d6ffe5a8;
+}
+.bw .bwBeds button[aria-pressed=true] .bwPlant::before {
+  box-shadow: 0 3px 0 #0c353cb3, 0 0 18px #ffdf7980, inset 0 1px 2px #fcf1af;
+}
+.bw .bwBeds button:not([aria-pressed=true]):hover .bwName {
+  color: white;
+  background: #2b4356;
+}
+.bw:has(.bwPanel) .cwZoom { visibility: hidden; }
+@media (min-width: 1100px) and (min-height: 571px) {
+  .bw:has(.bwPanel) .bwBeds {
+    right: calc(4% + 352px);
+    gap: 1vw;
+  }
+  .bw:has(.bwPanel) .bwBeds button { width: 24%; }
+  .bw:has(.bwPanel) footer {
+    left: calc(50% - 176px);
+    max-width: calc(92% - 352px);
+    gap: 10px;
+  }
+  .bw:has(.bwPanel) .bwSummary strong { max-width: 18vw; }
+  .bw:has(.bwPanel) .bwActions { flex-shrink: 0; }
+}
+@media (max-width: 1099px), (max-height: 570px) {
+  .bw:has(.bwPanel) :is(.bwBeds, footer, .bwNote) { visibility: hidden; }
+  .bw .bwPanel {
+    top: 78px;
+    max-height: calc(100% - 94px);
+    overscroll-behavior: contain;
+  }
+}
+@media (max-width: 760px) {
+  .bw .bwName { max-width: 100%; }
+  .bw .bwPlant svg { height: min(23vw, 23vh); margin-bottom: max(-5vw, -5vh); }
+}
