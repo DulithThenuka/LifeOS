@@ -58,6 +58,7 @@ import { Picker, Sleep, Shelf, Trails } from "./Living";
 import { Panorama } from "./Panorama";
 import { viewOf } from "./views";
 import "./living.css";
+import "./bloom.css";
 
 function I({ k, w = 18 }: { k: string; w?: number }) {
   return (
@@ -409,7 +410,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
             done = val >= h.target;
           const change = (dir: number) => adjust(h.id, h.target, dir * h.step);
           return (
-            <div key={h.id} className={"tile t" + (i % 4)}>
+            <div key={h.id} className={"tile t" + (i % 4)} data-bloom={done}>
               <div className="row">
                 <I k={h.ic} w={24} />
                 <span className="streak" title="Current streak">
@@ -571,7 +572,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
   const preferences = db.preferences ?? {};
   const accent = Object.hasOwn(accents, preferences.accent ?? "")
     ? accents[preferences.accent!]
-    : accents.Iris;
+    : accents.Bloom;
   const pref = (v: Partial<Preferences>) =>
     patch({ preferences: { ...preferences, ...v } });
   const [jumpId, remount] = useState(0);
@@ -600,7 +601,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
   return (
     <div
       className={
-        "osRoot" +
+        "osRoot bloomShell" +
         (preferences.collapsed ? " osCompact" : "") +
         (preferences.reduce ? " osReduce" : "")
       }

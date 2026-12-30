@@ -1,4 +1,4 @@
-# LifeOS 0.16.0-beta.1 • Living dashboard
+# LifeOS 0.16.3-beta.1 • Living dashboard
 
 This frontend patch targets the Phase 15 merge 4fc34f82bb5817730c96c270060c67ecae14f9eb. It does not publish a release, modify the database schema, change Render configuration or transfer your local records. See CLOUD.md for the separate hosting workflow. The local and cloud databases are independent.
 
@@ -54,3 +54,17 @@ original Canvas 2D illustration. Weather is simulated locally.
 For a quick check, switch between Day and Night, toggle the cabin, try
 Snow with Eco, and change the viewport. In a test account complete one
 habit in Grove and verify the same total in Daily habits after closing.
+
+## Phase 16.3 · Bloom navigation
+
+On phones and tablets, Today, Planner, Habits and Journal stay in the bottom
+bar. More opens the remaining workspaces, search and the trophy shelf.
+On a desktop, use the sidebar toggle to switch between icons and labels.
+Settings → Appearance includes Bloom. Existing accent choices are retained.
+Your saved landscape and widget order remain in place. Explore opens
+Stillwater Lake from Today and Habits.
+
+For a quick check, open More → Focus, return to Today, change the theme,
+then increase and decrease Water. Check that the glass and habit agree.
+On a narrow screen, open More and rotate or resize to desktop width.
+The sheet should close and the sidebar should become available.
