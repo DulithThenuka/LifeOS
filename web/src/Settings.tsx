@@ -266,7 +266,7 @@ export function Settings({
           {(Object.keys(accents) as (keyof typeof accents)[]).map((k) => (
             <button
               key={k}
-              className={(p.accent ?? "Iris") === k ? "active" : ""}
+              className={(p.accent ?? "Bloom") === k ? "active" : ""}
               onClick={() => pref({ accent: k })}
             >
               <i style={{ background: accents[k][db.dark ? 1 : 0] }} />

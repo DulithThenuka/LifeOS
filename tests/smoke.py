@@ -127,7 +127,6 @@ with sync_playwright() as pw:
     p.reload()
     p.get_by_text('Level 2 · 100 XP').wait_for()
     print('Passed skies, water sync, XP undo, trophies, level up, breathing controls and reload')
-    if p.viewport_size['width']<=1080: click('More')
     click('Habits')
     click('New habit')
     p.get_by_label('Name',exact=True).fill('Piano')

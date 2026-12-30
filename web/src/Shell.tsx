@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { paths } from "./icons";
 import {
   groups,
+  mobileTabs,
+  morePages,
   search,
   notices,
   type Hit,
@@ -16,7 +18,7 @@ const icons: Record<string, string> = {
   menu: "M3 4h18v16H3zM9 4v16",
   search: "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6",
   bell: "M5 10a7 7 0 1 1 14 0q0 5 2 7H3q2-2 2-7M10 20q2 2 4 0",
-  more: "M3 6h18M3 12h18M3 18h18",
+  more: "M5 5h4v4H5zM15 5h4v4h-4zM5 15h4v4H5zM15 15h4v4h-4z",
   down: "M6 9l6 6 6-6",
   drag: "M9 5h.1M15 5h.1M9 12h.1M15 12h.1M9 19h.1M15 19h.1",
 };
@@ -119,6 +121,19 @@ export function Shell({
     [q, query] = useState(""),
     [sel, choose] = useState(0);
   const close = () => show("");
+  const moreOpen = panel === "All workspaces";
+  useEffect(() => {
+    if (!moreOpen) return;
+    const desktop = matchMedia("(min-width: 1081px)");
+    const onResize = () => { if (desktop.matches) show(""); };
+    const old = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    desktop.addEventListener("change", onResize);
+    return () => {
+      desktop.removeEventListener("change", onResize);
+      document.body.style.overflow = old;
+    };
+  }, [moreOpen]);
   const alerts = useMemo(() => notices(db, today), [db, today]);
   const unseen = alerts.filter((x) => !p.read?.includes(x.key!));
   const navigate = (h: Hit) => {
@@ -200,7 +215,13 @@ export function Shell({
     <>
       <aside className="osSide">
         <div className="osLogo">
-          <img src="/life192.png" alt="" />
+          <svg className="bloomMark" width="34" height="34" viewBox="0 0 40 40" aria-hidden>
+            {[0,72,144,216,288].map(angle => (
+              <path key={angle} transform={"rotate("+angle+" 20 20)"}
+                d="M20 20C5 9 17 1 20 1S35 9 20 20" fill="currentColor" opacity=".9" />
+            ))}
+            <circle cx="20" cy="20" r="4" fill="var(--card)" />
+          </svg>
           {!p.collapsed && "Life OS"}
         </div>
         <nav aria-label="Workspaces">{links(p.collapsed)}</nav>
@@ -216,6 +237,10 @@ export function Shell({
         </button>
       </aside>
       <div className="osBar">
+        <button className="bloomTitle" aria-label="Back to Today"
+          onClick={() => navigate({name:"Today",page:"Today"})}>
+          {page === "Today" ? "Life OS" : page === "Notes" ? "Second Brain" : page}
+        </button>
         <button
           className="osToggle"
           aria-label={p.collapsed ? "Expand sidebar" : "Collapse sidebar"}
@@ -301,15 +326,25 @@ export function Shell({
         </div>
       </div>
       <nav className="osBottom" aria-label="Mobile navigation">
-        {["Today", "Planner", "Focus", "Notes"].map((k) => link(k))}
-        <button onClick={() => show("All workspaces")}>
+        {mobileTabs.map((k) => link(k))}
+        <button className={moreOpen || morePages.includes(page) ? "active" : ""}
+          aria-expanded={moreOpen} aria-haspopup="dialog"
+          onClick={() => show("All workspaces")}>
           <Icon k="more" />
           More
         </button>
       </nav>
-      {panel === "All workspaces" && (
+      {moreOpen && (
         <Popup title={panel} close={close}>
-          <div className="osMobileLinks">{links()}</div>
+          <div className="osMobileLinks">
+            {morePages.map((name) => link(name))}
+            <button onClick={palette}><Icon k="search" />Search</button>
+          </div>
+          <button className="bloomShelf" onClick={() => { close(); trophies(); }}>
+            <Icon k="Habits" />
+            {stage} · Level {1 + Math.floor(xp / 100)}
+            <span>{xp} XP</span>
+          </button>
         </Popup>
       )}
       {panel === "Notifications" && (

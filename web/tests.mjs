@@ -687,3 +687,9 @@ assert.equal(detail(390, 800, 3, "Auto").fps, 15);
 assert.equal(detail(1400, 768, 1, "Auto").fps, 30);
 assert.ok(detail(3840, 2160, 2, "Eco").scale < 0.35);
 console.log("Passed lake lighting, tree growth and rendering budgets");
+
+assert.deepEqual(shell13.mobileTabs, ["Today", "Planner", "Habits", "Journal"]);
+assert.deepEqual([...shell13.mobileTabs, ...shell13.morePages].sort(), [...shell13.pages].sort());
+assert.ok(shell13.morePages.includes("Focus") && shell13.morePages.includes("Notes"));
+assert.ok(shell13.validPrefs({accent:"Bloom",collapsed:true}));
+console.log("Passed Bloom mobile navigation coverage and accent selection");

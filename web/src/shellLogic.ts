@@ -8,6 +8,8 @@ export const groups = [
 export const pages = groups
   .flatMap((g) => g.slice(1))
   .concat("Settings", "Security");
+export const mobileTabs = ["Today", "Planner", "Habits", "Journal"];
+export const morePages = pages.filter((name) => !mobileTabs.includes(name));
 export const widgets = [
   "Habits",
   "Water",
@@ -27,6 +29,7 @@ export const widgets = [
   "Garden",
 ];
 export const accents = {
+  Bloom: ["#913754", "#e3bcff"],
   Iris: ["#6950ba", "#c6b8ff"],
   Pine: ["#13725e", "#83ddc7"],
   Ocean: ["#2562a1", "#9dc9ff"],

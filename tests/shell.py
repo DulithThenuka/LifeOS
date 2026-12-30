@@ -91,7 +91,7 @@ with sync_playwright() as pw:
     for width in (390,1090,1440):
         p.set_viewport_size(dict(width=width,height=900))
         for name in ("Planner","Focus","Goals","Habits","Journal","Notes","Wellness","Finance","Analytics","Copilot","Settings","Today"):
-            if width<1081 and name not in ("Today","Notes","Planner","Focus"):click("More")
+            if width<1081 and name not in ("Today","Habits","Planner","Journal"):click("More")
             click(name)
             p.wait_for_timeout(180)
             if p.evaluate("document.documentElement.scrollWidth>innerWidth"):
