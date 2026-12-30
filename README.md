@@ -1,5 +1,9 @@
 # Life OS
 
+## Phase 16 beta · Living dashboard
+
+See [Living dashboard](LIVING.md) for scenes, interactive widgets, references and checks.
+
 A local personal planner built with React, TypeScript, ASP.NET Core 10 and PostgreSQL. The garden rewards daily habits. The clock connects your schedule to the current time. Task classification runs in the browser.
 
 ## Phase 15 · Cloud and device sync

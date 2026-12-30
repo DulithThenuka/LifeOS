@@ -86,7 +86,9 @@ with sync_playwright() as pw:
         assert p.locator('body').evaluate('(b)=>b.scrollWidth<=innerWidth'),w
     p.set_viewport_size({'width':1366,'height':1000})
     for theme in ['Morning','Afternoon','Night','Dusk']:
+        click('Choose landscape')
         click(theme)
+        p.locator('.lvDialog .primary').click()
         assert p.locator('.landscape.'+theme).count()==1
     for i in range(7): click('＋ Pour a glass')
     saved()
@@ -112,7 +114,9 @@ with sync_playwright() as pw:
     p.clock.fast_forward(56000)
     p.get_by_text('Complete',exact=True).wait_for()
     click('Reset')
+    click('Choose landscape')
     click('Night')
+    p.locator('.lvDialog .primary').click()
     p.wait_for_timeout(3300)
     if os.getenv('QA_CAPTURE'):
         p.evaluate('window.scrollTo(0,0)');p.screenshot(path='../desktop.png')
