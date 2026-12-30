@@ -32,3 +32,25 @@ All 17 linked project READMEs were reviewed. Only three npm packages are added t
 | [canvas-ui](https://github.com/DavidHDev/canvas-ui), [pixelcore](https://github.com/xikhar/pixelcore), [css-doodle](https://github.com/css-doodle/css-doodle), [GLSL studies](https://github.com/gokayfem/glsl-studies) | Layering, repetition and light references for the 2D renderer |
 | [looseleaf](https://github.com/kevintngo/looseleaf), [Tegaki](https://github.com/gkurt/tegaki) | Evaluated for journal treatments. Handwriting is deferred |
 | [MapToPoster](https://github.com/originalankur/maptoposter), [Three.js](https://github.com/mrdoob/three.js) | Evaluated for future map or 3D work. The trip widget uses no map service or geolocation |
+
+## Phase 16.2 · Stillwater Lake
+
+Choose Explore (the mountain icon on phones) beside the landscape picker.
+The lake opens over the current day. Scene changes the lighting, weather,
+season and rendering quality. The white marker toggles the cabin lights.
+Grove adds progress to the selected day's usual habits. Completed habits
+add shoreline trees, with up to twelve shown. Future dates are read-only.
+Use Daily habits to correct an entry. Sound reuses the Focus sound generator.
+It starts muted, continues with the controls hidden and stops on exit.
+Scene choices reset on exit. Habit updates use normal workspace sync.
+
+Use Hide for a quiet view, Show controls to return and the X to leave.
+The full-screen control appears on supporting browsers. Escape may first
+leave browser full-screen mode or dismiss a panel. Eco targets 15 frames per
+second and High targets 30. Auto adapts to screen size and slow frames.
+Still and system reduced motion disable animation. The landscape is an
+original Canvas 2D illustration. Weather is simulated locally.
+
+For a quick check, switch between Day and Night, toggle the cabin, try
+Snow with Eco, and change the viewport. In a test account complete one
+habit in Grove and verify the same total in Daily habits after closing.

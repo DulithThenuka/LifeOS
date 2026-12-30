@@ -1,0 +1,228 @@
+.hero .lakeOpen {
+  position: absolute;
+  z-index: 3;
+  top: 16px;
+  right: 148px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #1723439c;
+  color: white;
+  font: 600 13px system-ui;
+  padding: 0 13px;
+  height: 37px;
+  border-radius: 32px;
+  border: 1px solid #ffffff63;
+  backdrop-filter: blur(14px);
+}
+@media (max-width: 780px) {
+  .hero .lakeOpen span {
+    display: none;
+  }
+  .hero .lakeOpen {
+    right: 143px;
+    padding: 9px;
+  }
+}
+dialog.lake {
+  position: fixed;
+  inset: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  background: #10182e;
+  color: #fff;
+  overflow: hidden;
+  font: 14px/1.4 system-ui;
+}
+.lake canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.lake header:not([hidden]) {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  padding: max(env(safe-area-inset-top), 4vh) 4vw 9vh;
+  background: linear-gradient(#10142f88, transparent);
+  text-shadow: 0 2px 14px #102039;
+}
+.lake h2,
+.lake h3 {
+  font: normal clamp(30px, 4.6vw, 76px)/1.15 Georgia;
+  letter-spacing: -0.045em;
+  margin: 6px 0;
+  color: white;
+}
+.lake h3 {
+  font-size: 26px;
+}
+.lake small {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  font-weight: 600;
+  color: #eff3ff;
+  display: block;
+}
+.lake button {
+  background: transparent;
+  color: white;
+  border: 0;
+  border-radius: 28px;
+  padding: 10px 14px;
+  font: 500 14px system-ui;
+  cursor: pointer;
+}
+.lake button:hover,
+.lake .lakeHabit button {
+  background: #ffffff26;
+}
+.lake button:focus-visible {
+  outline: 2px solid #fff6ac;
+}
+.lake .lakeActions,
+.lake nav,
+.lake section {
+  border-radius: 32px;
+  box-shadow: 0 6px 30px #0002;
+  background: #0e1831ad;
+  backdrop-filter: blur(22px);
+  border: 1px solid #ffffff47;
+  padding: 5px;
+  display: flex;
+}
+.lake .lakeActions {
+  flex: none;
+}
+.lake footer {
+  position: absolute;
+  bottom: max(4vh, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+.lake section {
+  display: block;
+  background: #111b33e8;
+  width: min(394px, 94vw);
+  max-height: 70dvh;
+  overflow: auto;
+  padding: 14px 20px;
+  border-radius: 24px;
+}
+.lake [hidden] {
+  display: none !important;
+}
+.lake section small {
+  margin: 12px 0 5px;
+}
+.lake section p {
+  font: 13px/1.5 system-ui;
+  color: #d2dcef;
+  margin: 12px 0 4px;
+}
+.lake section button {
+  padding: 9px 11px;
+  font-size: 13px;
+}
+.lake .lakeLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.lake .lakeHabit {
+  padding: 10px 0;
+  border-top: 1px solid #ffffff29;
+}
+.lake .lakeHabit small {
+  margin: 2px 0;
+}
+.lake .fsSound > div {
+  display: flex;
+  background: none;
+  justify-content: space-between;
+}
+.lake .fsSound input {
+  width: 100%;
+  accent-color: #ffeac8;
+}
+.lake button[aria-pressed="true"]:not(.cabin) {
+  background: #fff7e6;
+  color: #202138;
+}
+.lake button.cabin {
+  position: absolute;
+  top: 58.6%;
+  left: 74.7%;
+  transform: translate(-50%, -96%);
+  width: max(52px, 11vmin);
+  height: max(48px, 11vmin);
+  background: none;
+}
+.lake .cabin i {
+  position: absolute;
+  left: 50%;
+  top: -12px;
+  width: 9px;
+  height: 9px;
+  background: white;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 5px #fff4,
+    0 0 20px #fff;
+}
+.lake .cabin:hover i {
+  box-shadow: 0 0 0 10px #fff5;
+}
+@media (max-width: 480px) {
+  .lake button {
+    padding: 10px;
+  }
+  .lake header span {
+    font-size: 12px;
+  }
+  .lake .lakeActions button {
+    padding: 8px;
+  }
+  .lake section {
+    padding: 12px;
+  }
+  .lake section button {
+    padding: 8px;
+  }
+}
+.lake header {
+  border: 0;
+}
+.lake section > div:not(.lakeLine, .fsSound) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.lake section button {
+  width: auto;
+  min-width: 0;
+}
+.lake nav {
+  white-space: nowrap;
+  max-width: 98vw;
+}
+@media (max-width: 365px) {
+  .lake nav button,
+  .lake section button {
+    padding: 8px 6px;
+    font-size: 12px;
+  }
+}

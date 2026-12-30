@@ -1,3 +1,4 @@
+import { Lake } from "./Lake";
 import { Sync } from "./Sync";
 import { Account, Security, ProfileGuide, Watch, route } from "./Identity";
 import { Shell } from "./Shell";
@@ -682,6 +683,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
                 still={preferences.reduce}
               />
             )}
+            <Lake sky={sky} reduce={preferences.reduce} day={day} date={date} habits={db.habits} future={date > today} adjust={adjust} />
             <Picker
               db={db}
               pref={pref}
