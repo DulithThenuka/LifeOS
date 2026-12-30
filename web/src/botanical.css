@@ -1,0 +1,272 @@
+.bloomShell .osMain .gardenCount {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+.petalMeter {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+}
+.petalMeter:after {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: var(--bg);
+  border-radius: 50%;
+}
+.bloomShell .osMain .plantGrid .tile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto auto auto auto;
+  align-items: center;
+  justify-items: stretch;
+  padding: 12px;
+  background:
+    radial-gradient(ellipse at 55% 40%, #ffffffc9, transparent 72%), var(--t);
+}
+.dark .bloomShell .osMain .plantGrid .tile {
+  background:
+    radial-gradient(ellipse at 50% 44%, var(--shade), transparent 80%), #201d31;
+}
+.bloomShell .osMain .plantGrid .tile b {
+  margin: 3px 0;
+  font-size: 15px;
+  line-height: 1.2;
+}
+.bloomShell .osMain .plantGrid .tile .track {
+  margin: 10px 0;
+  height: 5px;
+}
+.bloomShell .osMain .plantGrid .tile .row:first-child svg {
+  height: 19px;
+  width: 19px;
+}
+.plantWindow {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+}
+.botanical {
+  overflow: visible;
+  pointer-events: none;
+}
+.plantWindow .botanical {
+  height: clamp(88px, 11vh, 124px);
+  max-width: 100%;
+}
+.petalHalo {
+  opacity: 0.7;
+}
+.dark .plantWindow [data-phase="4"] .petalHead {
+  filter: drop-shadow(0 0 6px #fffc);
+}
+.bloomShell .waterbox .glass {
+  height: clamp(165px, 23vh, 250px);
+}
+.bloomShell .osMain .osTileWater .glass {
+  height: clamp(165px, 23vh, 250px);
+}
+.bloomShell .osMain .waterbox .actions {
+  margin: 0;
+}
+.bloomShell .osMain .waterbox .primary:disabled {
+  background: #306990;
+  color: white;
+  opacity: 1;
+}
+.dark .bloomShell .osMain .waterbox .primary:disabled {
+  background: #a6e6ff;
+  color: #102747;
+}
+.bloomShell .osMain .waterbox .glass {
+  filter: drop-shadow(0 5px 14px #4bb4f137);
+}
+.bloomShell .osMain .waterbox .row {
+  flex-wrap: wrap;
+}
+.bloomShell .osMain .lvScene .intro p {
+  text-wrap: balance;
+}
+@media (min-width: 1081px) and (max-height: 830px) {
+  .bloomShell .osMain .lvScene.hero {
+    min-height: 205px;
+    padding-block: 20px 45px;
+  }
+  .bloomShell .osMain .plantGrid .tile {
+    padding: 10px 12px;
+  }
+  .bloomShell .osMain .osCustom {
+    margin-block: 10px;
+  }
+  .bloomShell .osMain .plantGrid .tile .track {
+    margin-block: 7px;
+  }
+  .bloomShell .osMain .plantWindow .botanical {
+    height: 78px;
+  }
+  .bloomShell .osMain .osTileWater .glass {
+    height: 158px;
+  }
+}
+@media (max-width: 700px) {
+  .bloomShell .osMain .gardenCount {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .bloomShell .osMain .osCustom {
+    gap: 5px;
+  }
+  .bloomShell .osMain .gardenCount .petalMeter {
+    width: 16px;
+    height: 16px;
+  }
+  .bloomShell .osMain .gardenCount .petalMeter:after {
+    width: 11px;
+    height: 11px;
+  }
+  .bloomShell .osMain .osCustom .lvTools {
+    margin-left: auto;
+  }
+  .bloomShell .osMain .plantGrid .tile {
+    padding: 10px;
+  }
+  .bloomShell .osMain .plantGrid .tile b {
+    font-size: 14px;
+  }
+  .bloomShell .osMain .plantGrid .tile .track {
+    margin-block: 7px;
+  }
+  .plantWindow .botanical {
+    height: 76px;
+  }
+  .bloomShell .osMain .waterbox .actions {
+    margin-top: 6px;
+  }
+}
+@media (max-width: 480px) {
+  .bloomShell .osMain .osTileHabits .plantGrid .tile {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto auto auto;
+    min-height: 160px;
+    padding: 9px;
+  }
+  .osTileHabits .plantWindow {
+    position: absolute;
+    right: 0;
+    top: 29px;
+    width: 42%;
+  }
+  .osTileHabits .plantWindow .botanical {
+    height: 60px;
+    width: 100%;
+  }
+  .bloomShell .osMain .osTileHabits .plantGrid .tile b {
+    margin: 12px 36% 3px 0;
+    font-size: 13px;
+  }
+  .bloomShell .osMain .osTileHabits .plantGrid .tile small {
+    margin-right: 32%;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+  }
+  .bloomShell .osMain .osTileHabits .tile .round {
+    min-height: 36px;
+    min-width: 36px;
+  }
+}
+@media (max-width: 375px) {
+  .bloomShell .osMain .osTileHabits .plantGrid .tile {
+    grid-template-rows: auto 1fr auto auto auto auto;
+  }
+  .osTileHabits .plantWindow {
+    position: static;
+    width: 100%;
+  }
+  .bloomShell .osMain .osTileHabits .plantGrid .tile b,
+  .bloomShell .osMain .osTileHabits .plantGrid .tile small {
+    margin: 2px 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bloomShell:not(.osReduce) .blueWave {
+    animation: bloomTide 3.3s ease-in-out infinite alternate;
+  }
+  .bloomShell:not(.osReduce) .frontWave {
+    animation-direction: alternate-reverse;
+    animation-duration: 2.5s;
+  }
+  .bloomShell:not(.osReduce) .fizz {
+    animation: riseWater linear infinite;
+  }
+  .bloomShell:not(.osReduce) .petalHead {
+    animation: petalsOpen 0.55s ease-out;
+  }
+  .bloomShell:not(.osReduce) .bloomBurst {
+    animation: petalsScatter 0.96s ease-out both;
+  }
+  .bloomShell:not(.osReduce) .petalHalo {
+    animation: breatheLight 3.8s ease-in-out alternate infinite;
+  }
+}
+.bloomBurst {
+  opacity: 0;
+}
+@keyframes bloomTide {
+  from {
+    transform: translateX(-37px);
+  }
+  to {
+    transform: translateX(37px);
+  }
+}
+@keyframes riseWater {
+  0% {
+    transform: translateY(9px);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+}
+@keyframes petalsOpen {
+  from {
+    transform: scale(0.35) rotate(-24deg);
+  }
+  70% {
+    transform: scale(1.09);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes petalsScatter {
+  0% {
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-39px);
+    opacity: 0;
+  }
+}
+@keyframes breatheLight {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 0.95;
+  }
+}

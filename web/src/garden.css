@@ -406,3 +406,32 @@
  .landscape .intro h1{max-width:75%}
  .landscape .art .balloon{display:none}
 }
+
+/* Keep the habit garden readable after sunset. */
+.dark .wellness .forestbox,
+.dark .wellness .breathbox {
+  color: #f6f5ff;
+  --muted: #d3d7e7;
+}
+.dark .wellness .forestbox {
+  background: radial-gradient(ellipse at 50% 49%, #345b50, #1c3035 68%, #202433);
+}
+.dark .wellness .forestbox .track {
+  color: #89e0b6;
+  background: #ffffff21;
+}
+.dark .wellness .forestbox .soft {
+  background: #a3f5ce22;
+  color: #c4ffe2;
+}
+.dark .wellness .breathbox {
+  background: radial-gradient(ellipse at 50% 45%, #364568, #21243c 72%);
+}
+.dark .wellness .breathbox .orb div {
+  background: radial-gradient(circle at 35% 24%, #50749a, #384c80 45%, #544783);
+  box-shadow: inset 0 0 18px #baeaff55, 0 0 0 5px #bdd8ff18, 0 0 30px #83bdff44;
+}
+.dark .wellness .breathbox .durations button:is([aria-pressed="true"], :hover) {
+  color: #201a38;
+  background: #d9ceff;
+}

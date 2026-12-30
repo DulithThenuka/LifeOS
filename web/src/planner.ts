@@ -17,6 +17,7 @@ export type Task = Label & {
   flexible?: boolean;
 };
 export type Habit = {
+  species?: import("./botany").Species;
   id: number;
   name: string;
   ic: string;

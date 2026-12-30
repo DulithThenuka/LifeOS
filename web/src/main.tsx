@@ -1,6 +1,6 @@
 import { Lake } from "./Lake";
 import { Sync } from "./Sync";
-import { Account, Security, ProfileGuide, Watch, route } from "./Identity";
+import { Account, Security, Watch, route } from "./Identity";
 import { Shell } from "./Shell";
 import { Settings } from "./Settings";
 import { Home } from "./Home";
@@ -18,7 +18,7 @@ import { Copilot } from "./Copilot";
 import { Assistant } from "./Assistant";
 import { Dial, Schedule } from "./Schedule";
 import { suggest } from "./planner";
-import { Water, Flower, Forest, Trophies, Breathe } from "./Garden";
+import { Water, Forest, Trophies, Breathe } from "./Garden";
 import { growth, skyAt } from "./growth";
 import {
   useEffect,
@@ -59,6 +59,9 @@ import { Panorama } from "./Panorama";
 import { viewOf } from "./views";
 import "./living.css";
 import "./bloom.css";
+import { HabitArt, Plant } from "./Botanical";
+import { gardenSummary, plantFor, species } from "./botany";
+import "./botanical.css";
 
 function I({ k, w = 18 }: { k: string; w?: number }) {
   return (
@@ -269,6 +272,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
           {
             name,
             ic: "Habits",
+            species: species.find((x) => x === field("species")) ?? species[0],
             target: +field("target"),
             unit: "times",
             step: 1,
@@ -317,7 +321,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
     }
     close();
   }
-  const n = db.habits.filter((h) => day.values[h.id] >= h.target).length;
+  const { complete: n, percent } = gardenSummary(db.habits, day.values);
   const [clock, setClock] = useState(new Date());
   const [preview, setPreview] = useState("Auto");
   useEffect(() => {
@@ -404,7 +408,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
           <I k={page === "Today" ? "next" : "add"} w={15} />
         </button>
       </div>
-      <div className="tiles">
+      <div className="tiles plantGrid">
         {db.habits.slice(0, page === "Today" ? 4 : undefined).map((h, i) => {
           const val = day.values[h.id] ?? 0,
             done = val >= h.target;
@@ -417,7 +421,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
                   {g.streaks[h.id]}d streak
                 </span>
               </div>
-              <Flower i={i} ratio={val / h.target} />
+              <HabitArt habit={h} ratio={val / h.target} />
               <b>{h.name}</b>
               <small>
                 {val} / {h.target} {h.unit}
@@ -694,10 +698,10 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
               home={page === "Today"}
             />
             <div className="meadow">
-              {db.habits.slice(0, 16).map((h, i) => (
-                <Flower
+              {db.habits.slice(0, 16).map((h) => (
+                <Plant mini
                   key={h.id}
-                  i={i}
+                  flower={plantFor(h)}
                   ratio={(day.values[h.id] || 0) / h.target}
                 />
               ))}
@@ -727,9 +731,9 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
                   : "Your habit garden"}
               </h1>
               <p>
-                {n} of {db.habits.length} habits in bloom ·{" "}
-                {day.tasks.filter((t) => t.done).length} of {day.tasks.length}{" "}
-                tasks done
+                {n} of {db.habits.length} habits in bloom
+                {day.tasks.length > 0 && " · " + day.tasks.filter((t) => t.done).length + " of " + day.tasks.length + " tasks done"}
+                {n > 0 && " · +" + n * 25 + " habit XP"}
               </p>
               <div className="heroBtns">
                 {page === "Today" ? (
@@ -762,9 +766,10 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
           <Home
             {...shared}
             profile={
-              !preferences.personal && (
-                <ProfileGuide {...shared} patch={patch} compact />
-              )
+              <div className="gardenCount" aria-live="polite">
+                <span className="petalMeter" style={{background: "conic-gradient(var(--accent) " + percent + "%, var(--line) 0)"}} />
+                {n === db.habits.length && n ? "Full bloom" : percent + "% of habits complete"}
+              </div>
             }
             parts={{
               Habits: habits,
@@ -994,6 +999,12 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
                   <label>
                     Name
                     <input required name="name" maxLength={26} />
+                  </label>
+                  <label>
+                    Flower
+                    <select name="species" defaultValue={species[db.habits.length % species.length]}>
+                      {species.map((name) => <option key={name}>{name}</option>)}
+                    </select>
                   </label>
                   <label>
                     Daily repetitions

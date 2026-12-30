@@ -308,6 +308,11 @@ export function Shell({
           {panel === "profile" && (
             <div className="osMenu">
               <b>{db.name || "Your space"}</b>
+              {!p.personal && (
+                <button onClick={() => navigate({ name: "Settings", page: "Settings" })}>
+                  Complete profile
+                </button>
+              )}
               <button
                 onClick={() => navigate({ name: "Settings", page: "Settings" })}
               >
