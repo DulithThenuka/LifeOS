@@ -677,3 +677,13 @@ assert.equal(effectFor("Camp","Night","Aurora"),"Aurora")
 assert.equal(effectFor("Camp","Morning","Aurora"),"Clear")
 assert.equal(shell13.validPrefs({atmosphere:"Rain"}),true)
 assert.equal(shell13.validPrefs({atmosphere:"unknown"}),false)
+
+import { detail, forestCount, lakeLight } from "./src/lakeLogic.ts";
+assert.equal(lakeLight("Dusk"), "Sunset");
+assert.equal(lakeLight("Morning"), "Dawn");
+assert.equal(forestCount([8, 2, 10], [8, 3, 10]), 2);
+assert.equal(forestCount([], [8]), 0);
+assert.equal(detail(390, 800, 3, "Auto").fps, 15);
+assert.equal(detail(1400, 768, 1, "Auto").fps, 30);
+assert.ok(detail(3840, 2160, 2, "Eco").scale < 0.35);
+console.log("Passed lake lighting, tree growth and rendering budgets");
