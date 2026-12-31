@@ -125,3 +125,26 @@ No database changes or remote graphics assets are required.
 For a local check, compare Eco and Balanced, move the camera, switch to
 Night, log and undo a glass, then leave and refresh. Also check selection
 and scene switching with reduced motion enabled and WebGL unavailable.
+
+## Phase 16.7 · Interactive sanctuary
+
+From Daily habits choose Visit garden. Garden, Glasshouse and Pond are
+available in every graphics mode. Moon cove opens at 200 total XP.
+The original + Glasshouse zoom is still available in 3D. The Glasshouse
+tab opens the illustrated interior. Use Escape to dismiss a panel, leave
+Relax or return outdoors before leaving the garden.
+
+Water each collectible three times to grow it. Décor cycles through
+brass, porcelain and jade. These settings and growth use the existing
+workspace preferences. They do not add XP or change hydration records.
+Dawn lotus is always available. Amber star opens at 100 XP, Iris mist
+at a three-day best habit streak, Jade lily after a completed focus
+session and Moon orchid at 300 XP. Rewards follow the underlying records.
+Undoing progress can lock a flower again without erasing its growth.
+
+Tap the pond for rings or the night light for a firefly burst. Relax
+hides controls. Scene offers optional locally generated environmental
+audio, a volume slider, camera tour and device-local lighting. Audio
+starts off and closes on exit. 3D tours glide around the garden and Eco
+uses a slow pan. Local time checks the device clock every 30 seconds.
+Manual lighting overrides it. Motion settings suppress moving effects.

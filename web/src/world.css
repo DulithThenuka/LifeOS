@@ -171,23 +171,23 @@ dialog.bw {
   color: white;
   background: #2b4356;
 }
-.bw:has(.bwPanel) .cwZoom { visibility: hidden; }
+.bw:has(.bwPanel:not([hidden])) .cwZoom { visibility: hidden; }
 @media (min-width: 1100px) and (min-height: 571px) {
-  .bw:has(.bwPanel) .bwBeds {
+  .bw:has(.bwPanel:not([hidden])) .bwBeds {
     right: calc(4% + 352px);
     gap: 1vw;
   }
-  .bw:has(.bwPanel) .bwBeds button { width: 24%; }
-  .bw:has(.bwPanel) footer {
+  .bw:has(.bwPanel:not([hidden])) .bwBeds button { width: 24%; }
+  .bw:has(.bwPanel:not([hidden])) footer {
     left: calc(50% - 176px);
     max-width: calc(92% - 352px);
     gap: 10px;
   }
-  .bw:has(.bwPanel) .bwSummary strong { max-width: 18vw; }
-  .bw:has(.bwPanel) .bwActions { flex-shrink: 0; }
+  .bw:has(.bwPanel:not([hidden])) .bwSummary strong { max-width: 18vw; }
+  .bw:has(.bwPanel:not([hidden])) .bwActions { flex-shrink: 0; }
 }
 @media (max-width: 1099px), (max-height: 570px) {
-  .bw:has(.bwPanel) :is(.bwBeds, footer, .bwNote) { visibility: hidden; }
+  .bw:has(.bwPanel:not([hidden])) :is(.bwBeds, footer, .bwNote) { visibility: hidden; }
   .bw .bwPanel {
     top: 78px;
     max-height: calc(100% - 94px);

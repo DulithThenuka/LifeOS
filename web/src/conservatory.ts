@@ -8,6 +8,7 @@ export function buildGarden(
   xp: number,
   high: boolean,
   night: boolean,
+  wind: { value: number },
 ) {
   const shapes = {
     rock: new T.IcosahedronGeometry(1, 0),
@@ -314,6 +315,25 @@ export function buildGarden(
       group.setMatrixAt(i, matrix);
       group.setColorAt(i, color);
     });
+    if (mat === "leaf" && (shape === "pine" || shape === "rock")) {
+      const leafy = materials.leaf.clone();
+      leafy.onBeforeCompile = (shader) => {
+        shader.uniforms.breeze = wind;
+        shader.vertexShader =
+          "uniform float breeze;\n" +
+          shader.vertexShader.replace(
+            "#include <begin_vertex>",
+            `
+          #include <begin_vertex>
+          vec3 origin=instanceMatrix[3].xyz;
+          float k=smoothstep(-0.45,0.4,position.y)*step(0.1,origin.y)*step(-8.,origin.z);
+          transformed.x+=k*.052*sin(breeze*1.4+origin.x*.67+origin.z*.27);
+        `,
+          );
+      };
+      group.material = leafy;
+      group.addEventListener("dispose", () => leafy.dispose());
+    }
     group.castShadow = group.receiveShadow = high && mat === "leaf";
     scene.add(group);
   }

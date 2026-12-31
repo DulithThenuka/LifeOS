@@ -401,7 +401,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
     <article>
       <div className="row">
         <h2>Daily habits</h2>
-        <BotanicalWorld key={date} habits={db.habits} day={day} date={date} future={date > today} reduce={!!db.preferences?.reduce} xp={g.xp} adjust={adjust} />
+        <BotanicalWorld best={g.best} sessions={db.focus?.history.filter(s=>s.day<=today).length??0} saved={db.preferences?.sanctuary} save={sanctuary=>patch({preferences:{...db.preferences,sanctuary}})} key={date} habits={db.habits} day={day} date={date} future={date > today} reduce={!!db.preferences?.reduce} xp={g.xp} adjust={adjust} />
         <button
           className="link"
           onClick={() => (page === "Today" ? go("Habits") : open("New habit"))}
