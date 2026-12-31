@@ -1,0 +1,49 @@
+.gj {margin-block:18px; color:var(--ink); container-type:inline-size}
+.gjHead,.gjHead>div,.gjLine,.gjStats,.gjMonth {display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.gjHead {margin-bottom:16px}
+.gjHead h2 {margin:0}
+.gj button {background:transparent;color:inherit;font:inherit;font-size:13px;min-width:0;padding:6px 9px;border-radius:10px;border:0;cursor:pointer;min-height:34px}
+.gj :is(.gjHead,.gjDetail) button:where(:not(.gjDates button)):is(:hover,[aria-pressed=true]):enabled {background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.gj button:disabled {opacity:.35;cursor:default}
+.gjBody {display:grid;grid-template-columns:1.28fr 1fr;gap:24px}
+.gjStory {background:radial-gradient(ellipse at 85% 35%,#387869,transparent 59%),linear-gradient(130deg,#112e39,#133e38);border-radius:19px;padding:22px;color:#f5fff3;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.gjLine {font-size:14px;line-height:1.55;text-align:right;color:#e0f3d9}
+.gjLine>div:first-child {text-align:left}
+.gjLine strong {display:block;font:48px/1.1 Georgia,serif;letter-spacing:-2px;color:#fffce4}
+.gj .gjLine small {font-size:13px;color:#e0f3d9}
+.gjBed,.gjDates {display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:5px}
+.gj .gjBed button {display:grid;place-items:center;padding:9px 0;gap:3px;font-size:12px;color:#f6fff2}
+.gj .gjBed button:is(:hover,[aria-pressed=true]):enabled {background:#eefedd23;color:white;box-shadow:inset 0 0 0 1px #daffcf77}
+.gjBed .botanical {width:100%;height:72px;max-width:80px}
+.gjStats,.gjHint,.gj p {font-size:14px;line-height:1.5}
+.gj p {margin:6px 0;color:var(--muted)}
+.gj .gjStory p {color:#cbe5dc;margin:0}
+.gjHint {background:#ffffff13;padding:10px 14px;border-radius:12px;overflow-wrap:anywhere}
+.gjDetail {min-width:0}
+.gjMonth {margin-bottom:12px}
+.gjMonth button:first-child,.gjMonth button:nth-child(3) {font-size:23px}
+.gjDates small {padding-bottom:6px}
+.gj .gjDates button {position:relative;padding:2px;height:39px;background:color-mix(in srgb,currentColor 5%,transparent)}
+.gjDates button[data-tone="0"] {background:#e3f1e3;color:#234437}
+.gjDates button[data-tone="1"] {background:#b6e5c6;color:#183626}
+.gjDates button[data-tone="2"] {background:#76c399;color:#0c2e26}
+.gjDates button[data-tone="3"] {background:#297357;color:white}
+.gjDates button[data-tone="4"] {background:#104738;color:#fffbd7}
+.gj .gjDates button[aria-pressed=true] {outline:2px solid var(--accent);outline-offset:1px}
+.gjDates button[data-focus=true]:after {content:"";width:4px;height:4px;position:absolute;bottom:4px;left:calc(50% - 2px);background:currentColor;border-radius:50%}
+.gjDetail p,.gj details {margin-top:14px;font-size:13px}
+.gj summary {cursor:pointer;color:var(--muted)}
+.gjAwards {display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:12px}
+.gjAwards button {background:color-mix(in srgb,var(--accent) 6%,transparent);padding:9px 3px;overflow-wrap:anywhere}
+.gjAwards span {display:block;color:var(--accent);font-size:25px}
+.gjEvents button {width:100%;text-align:left;padding:12px;overflow-wrap:anywhere}
+.gjEvents small {display:inline-block;min-width:54px}
+@container (max-width:720px) {
+  .gjBody {grid-template-columns:1fr;gap:12px}
+  .gjStory {padding:14px}
+  .gjBed,.gjDates {gap:3px}
+  .gj .gjBed button {font-size:10px}
+  .gjBed .botanical {height:52px}
+  .gjHead button {padding:5px}
+}
+.gj .gjDates button:enabled:hover {outline:2px solid var(--accent);outline-offset:1px}
