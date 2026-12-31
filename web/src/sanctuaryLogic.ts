@@ -23,6 +23,7 @@ export function collection(xp: number, best: number, sessions: number) {
       hue: 145,
     },
     { name: "Moon orchid", goal: "300 XP", open: xp >= 300, hue: 196 },
+    { name: "Quiet rose", goal: "Finish 5 focus sessions", open: sessions >= 5, hue: 329 },
   ];
 }
 export function hydrate(
@@ -30,9 +31,9 @@ export function hydrate(
   index: number,
   available: boolean,
 ) {
-  if (!available || index < 0 || index >= 5 || !Number.isInteger(index))
+  if (!available || index < 0 || index >= 6 || !Number.isInteger(index))
     return saved;
-  const drops = Array.from({ length: 5 }, (_, i) =>
+  const drops = Array.from({ length: 6 }, (_, i) =>
     Math.min(3, Math.max(0, Math.trunc(saved?.drops?.[i] || 0))),
   );
   drops[index] = Math.min(3, drops[index] + 1);

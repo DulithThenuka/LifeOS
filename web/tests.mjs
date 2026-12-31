@@ -734,9 +734,9 @@ assert.equal(slowFrames(5, 120), 6);
 assert.equal(slowFrames(5, 40), 0);
 
 import { collection, hydrate, sunlight } from "./src/sanctuaryLogic.ts";
-assert.deepEqual(collection(0,0,0).map(x=>x.open),[true,false,false,false,false]);
-assert.deepEqual(collection(100,3,0).map(x=>x.open),[true,true,true,false,false]);
-assert.ok(collection(300,3,1).every(x=>x.open));
+assert.deepEqual(collection(0,0,0).map(x=>x.open),[true,false,false,false,false,false]);
+assert.deepEqual(collection(100,3,0).map(x=>x.open),[true,true,true,false,false,false]);
+assert.ok(collection(300,3,5).every(x=>x.open));
 assert.equal(hydrate(undefined,2,false),undefined);
 const shelf={decor:1,drops:[2,0]};
 const grown=hydrate(shelf,0,true);
@@ -756,3 +756,30 @@ assert.equal(visitor(0,3),true)
 assert.equal(gardenAngle(9),gardenAngle(3))
 assert.equal(gardenAngle(-3),-gardenAngle(3))
 console.log("Passed koi feeding bounds, morpho unlocks and camera limits")
+
+import { journalIndex, journalWeek } from "./src/growthJournalLogic.ts";
+{
+  const sample=initial(), today="2026-01-01";
+  sample.days={};
+  sample.habits=sample.habits.slice(0,2);
+  for(const d of ["2025-12-30","2025-12-31",today,"2026-01-02"])
+    sample.days[d]={...empty(),values:{0:10,1:10}};
+  sample.focus={history:[{day:today,minutes:25},{day:"2026-01-02",minutes:40}]};
+  const data=journalIndex(sample,today), week=journalWeek(data,today);
+  assert.equal(week.score,75);
+  assert.equal(week.focus,25);
+  assert.equal(week.count,3);
+  assert.equal(data.read("2026-01-02").score,null);
+  assert.equal(data.read("2025-12-29").score,null);
+  assert.ok(data.events.some(e=>e.text.includes("3 days")));
+  sample.days[today].values[0]=0;
+  const undo=journalIndex(sample,today);
+  assert.equal(undo.read(today).score,25);
+  assert.ok(!undo.events.some(e=>e.text.includes("3 days")));
+  sample.habits=[];
+  assert.equal(journalWeek(journalIndex(sample,today),today).score,null);
+  assert.equal(collection(0,0,4)[5].open,false);
+  assert.equal(collection(0,0,5)[5].open,true);
+  assert.equal(hydrate(undefined,5,true).drops[5],1);
+  console.log("Passed growth calendar, partial days, rollover, undo and Quiet rose");
+}

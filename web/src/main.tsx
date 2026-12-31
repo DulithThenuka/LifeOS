@@ -1,3 +1,4 @@
+import { GrowthJournal } from "./GrowthJournal";
 import { BotanicalWorld } from "./BotanicalWorld";
 import { Lake } from "./Lake";
 import { Sync } from "./Sync";
@@ -826,6 +827,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
           <>
             {date > today && <p>Habit logging opens on the selected day.</p>}
             {habits}
+            <GrowthJournal db={db} today={today} date={date} progress={g} />
             <section className="grid">
               <div>{wellness}</div>
               <div>{waterCard}</div>

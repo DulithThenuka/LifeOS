@@ -165,3 +165,18 @@ Tap the pond to scatter food or use Feed koi for a central feeding spot.
 The fish approach and return to their previous routes. With motion paused,
 food appears without moving the fish. Feeding awards no XP, writes no habit
 data and leaves no history. Camera rotation lasts for this garden visit.
+
+## Phase 16.9 — Growth journal
+
+Open Habits and scroll below Daily habits. The journal shows a rolling seven-day
+window ending on the selected date, capped at today. Select a calendar day or
+flower to explore earlier days. Today returns to the current date. Each plant
+represents that day's mean progress across all current habits. Colours cycle
+by position. An explicit zero counts, while dates without any habit entries
+are excluded from averages. Historical scores use current targets because
+the workspace does not store target snapshots.
+
+Focus sessions count on their completion date. The fifth completed session
+unlocks Quiet rose in the Glasshouse. The journal calculates its milestones
+from existing records and updates after reversals. Opening the journal
+does not write records or grant XP. No migration or new dependency is needed.

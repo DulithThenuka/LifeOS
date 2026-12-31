@@ -208,7 +208,7 @@ export function House({ xp, best, sessions, saved, save }: CollectionProps) {
       <Pavilion style={style} />
       <div className="shCaption">
         <small>
-          Botanical collection · {items.filter((x) => x.open).length} / 5
+          Botanical collection · {items.filter((x) => x.open).length} / {items.length}
         </small>
         <h2>{item.name}</h2>
         <p>
