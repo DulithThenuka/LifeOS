@@ -1,0 +1,510 @@
+.bw .bwPanel[hidden] {
+  display: none;
+}
+.bw .bwPanel:not([hidden]) {
+  z-index: 9;
+}
+.shAudio input {
+  width: 100%;
+  margin: 0 0 14px;
+  accent-color: #ffe3a2;
+}
+.shAudio button,
+.bwPanel button {
+  min-height: 34px;
+}
+.shRooms,
+.shShelf,
+.shCaption,
+.bw .shReturn {
+  position: absolute;
+  z-index: 3;
+}
+.shRooms,
+.shShelf,
+.bw .shReturn {
+  display: flex;
+  gap: 4px;
+  background: #0a202dd9;
+  backdrop-filter: blur(15px);
+  padding: 5px;
+  border: 1px solid #fff4;
+  border-radius: 32px;
+}
+.shRooms {
+  left: 4vw;
+  top: clamp(157px, 23vh, 238px);
+}
+.bw .shRooms button,
+.bw .shShelf button {
+  background: none;
+  padding: 8px 14px;
+  min-height: 36px;
+  font: 600 13px system-ui;
+}
+.bw :is(.shRooms, .shShelf) button:is([aria-pressed="true"], :hover),
+.bw .shShelf .shGold {
+  background: #fff1cf;
+  color: #173534;
+}
+.bw .shReturn {
+  top: 20px;
+  right: 20px;
+  padding: 10px 18px;
+  opacity: 0.68;
+}
+.bw .shReturn:hover {
+  opacity: 1;
+}
+.shRelax
+  :is(
+    header,
+    .shCaption,
+    .shShelf,
+    .shRooms,
+    .bwBeds,
+    .bwNote,
+    footer,
+    .cwZoom
+  ) {
+  display: none;
+}
+.bw:has(.bwPanel:not([hidden])) :is(.shShelf, .shRooms, .shFire) {
+  visibility: hidden;
+}
+.shHouse,
+.shRoom,
+.shPond {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.shHouse,
+.shPond {
+  overflow: hidden;
+}
+.shHouse:after,
+.shPond:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(140deg, #021125bc, transparent 41%),
+    linear-gradient(0deg, #010f21b8, transparent 24%);
+  pointer-events: none;
+}
+.shCaption {
+  left: 4vw;
+  top: 40%;
+  text-shadow:
+    0 2px 8px #001823,
+    0 0 28px #061727;
+}
+.bw .shCaption h2 {
+  color: #fff9e6;
+  font:
+    400 clamp(28px, 3.9vw, 68px) / 1.1 Georgia,
+    serif;
+  letter-spacing: -0.04em;
+  margin: 8px 0;
+}
+.shSpecimen {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 21%;
+  height: 46%;
+  max-width: 66%;
+  filter: drop-shadow(0 8px 13px #11202766);
+}
+.shDrop {
+  animation: shPour 0.86s ease-in forwards;
+  opacity: 0;
+}
+@keyframes shPour {
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(280px);
+    opacity: 0;
+  }
+}
+.shShelf {
+  bottom: max(2.5%, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 96%;
+  border-radius: 24px;
+  padding: 9px 15px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.shShelf div {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.shShelf div + div {
+  gap: 6px;
+}
+.shPond {
+  background:
+    radial-gradient(ellipse at 64% 32%, #76d6b9, transparent 39%),
+    radial-gradient(ellipse at 34% 66%, #247789, transparent 48%),
+    linear-gradient(45deg, #062032, #0c575b 55%, #102940);
+}
+.shCove {
+  background:
+    radial-gradient(
+      ellipse at 69% 30%,
+      #bfeeff 0 4%,
+      #80abf9 4.6%,
+      #453f84 16%,
+      transparent 49%
+    ),
+    linear-gradient(155deg, #403779, #14233c 56%, #136078);
+}
+.shPond:before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background: repeating-radial-gradient(
+    ellipse at 65% 40%,
+    transparent 0 16px,
+    #cef9ff27 18px,
+    transparent 20px 32px
+  );
+  filter: blur(3px);
+  animation: shFlow 12s ease-in-out infinite alternate;
+}
+@keyframes shFlow {
+  to {
+    transform: scale(1.14, 1.06) rotate(5deg);
+  }
+}
+.shFish {
+  position: absolute;
+  width: clamp(78px, 13vw, 260px);
+  filter: drop-shadow(9px 21px 6px #00192d70);
+  animation: shSwim linear infinite;
+  translate: -50% -50%;
+}
+.shFish:nth-child(even) {
+  animation-direction: reverse;
+}
+.shTail {
+  transform-box: fill-box;
+  transform-origin: right center;
+  animation: shWag 0.62s ease-in-out infinite alternate;
+}
+@keyframes shWag {
+  from {
+    transform: rotate(-16deg);
+  }
+  to {
+    transform: rotate(18deg);
+  }
+}
+@keyframes shSwim {
+  0% {
+    transform: translate(-10vw, 0) rotate(-40deg);
+  }
+  24% {
+    transform: translate(0, -11vh) rotate(0deg);
+  }
+  49% {
+    transform: translate(12vw, 0) rotate(92deg);
+  }
+  74% {
+    transform: translate(0, 10vh) rotate(180deg);
+  }
+  91% {
+    transform: translate(-12vw, 5vh) rotate(275deg);
+  }
+  100% {
+    transform: translate(-10vw, 0) rotate(320deg);
+  }
+}
+.shPad {
+  position: absolute;
+  aspect-ratio: 1.25;
+  border-radius: 50%;
+  background: conic-gradient(
+    from -30deg,
+    transparent 0 29deg,
+    #307061 30deg,
+    #81a964 48%,
+    #1e5c51
+  );
+  box-shadow:
+    2px 6px 9px #081b3799,
+    inset 0 -4px #071b3626;
+}
+.shCove .shPad {
+  filter: hue-rotate(53deg);
+}
+.shPad b {
+  color: #ffbccf;
+  font: 5vmax Georgia;
+  text-shadow: 0 3px 5px #461835;
+  position: absolute;
+  top: 7%;
+  left: 11%;
+}
+.bw button.shRipples,
+.bw button.shRipples:hover {
+  position: absolute;
+  inset: 50% 25% 24%;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: crosshair;
+  border-radius: 0;
+  display: block;
+}
+.bw .shRipples.shAll {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.shRipples span {
+  width: 94px;
+  height: 58px;
+  border-radius: 50%;
+  position: absolute;
+  border: 2px solid #fafffc;
+  box-shadow:
+    0 2px 0 #133e4580,
+    0 0 0 10px #f3fff74d,
+    inset 0 0 0 9px #faffff27;
+  animation: shRipple 1.7s ease-out forwards;
+  pointer-events: none;
+  opacity: 0;
+}
+@keyframes shRipple {
+  from {
+    transform: translate(-50%, -50%) scale(0.04);
+    opacity: 1;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(2.6);
+    opacity: 0;
+  }
+}
+.bw button.shFire,
+.bw button.shFire:hover {
+  position: absolute;
+  left: 69%;
+  top: 36%;
+  border: 0;
+  background: none;
+}
+.shFire:before,
+.shFire i {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: #fff7af;
+  box-shadow: 0 0 12px 5px #ffdb6180;
+  border-radius: 50%;
+  width: 6px;
+  height: 6px;
+}
+.shFire span {
+  position: absolute;
+  inset: 0;
+  animation: shGather 2.4s ease-out forwards;
+}
+@keyframes shGather {
+  0% {
+    transform: scale(0.01);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(120deg) scale(1.6);
+    opacity: 0;
+  }
+}
+.shBirds {
+  width: 13vw;
+  position: absolute;
+  top: 23%;
+  left: 49%;
+  animation: shPass 32s linear infinite;
+  pointer-events: none;
+}
+.shBirds path {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: shBeat 0.8s ease-in-out infinite alternate;
+}
+@keyframes shBeat {
+  to {
+    scale: 1 -0.65;
+  }
+}
+@keyframes shPass {
+  from {
+    translate: -75vw 10vh;
+  }
+  to {
+    translate: 65vw -9vh;
+  }
+}
+.shPan:not(.bwStill) canvas:first-child {
+  animation: shTour 19s ease-in-out infinite alternate;
+}
+@keyframes shTour {
+  0% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1.49) translate(-9%, 5%);
+  }
+}
+.bw .bwBeds {
+  pointer-events: none;
+}
+.bw .bwBeds button {
+  pointer-events: auto;
+}
+@media (max-width: 1000px), (max-height: 635px) {
+  .bw .shShelf {
+    padding: 6px;
+    gap: 4px;
+  }
+  .bw .shShelf button,
+  .bw .shRooms button {
+    font-size: 12px;
+    padding: 5px 8px;
+    min-height: 31px;
+  }
+  .bw .shCaption h2 {
+    font-size: 29px;
+  }
+  .shRooms {
+    top: 138px;
+  }
+}
+@media (max-width: 760px) and (min-height: 571px) {
+  .shRooms {
+    top: 175px;
+    max-width: 96%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+  }
+  .bw .shRooms button {
+    padding: 5px 6px;
+  }
+  .shCaption {
+    top: 29%;
+    left: 0;
+    width: 100%;
+    text-align: center;
+  }
+  .bw .shCaption h2 {
+    margin: 3px 0;
+    font-size: 26px;
+  }
+  .bw .shCaption small {
+    font-size: 9px;
+  }
+  .shSpecimen {
+    bottom: 22%;
+    height: 37%;
+    width: 65vw;
+  }
+  .shShelf {
+    width: 96%;
+    bottom: 1.5%;
+  }
+  .shRoom {
+    height: 100%;
+  }
+  .bw nav button {
+    padding: 6px;
+    min-height: 34px;
+    min-width: 32px;
+  }
+  .bw .cwZoom {
+    top: 19px;
+    font-size: 11px;
+    padding: 6px;
+  }
+  .bw[data-room="Glasshouse"] header p,
+  .bw[data-room="Glasshouse"] header small {
+    display: none;
+  }
+  .bw[data-room="Glasshouse"] .shRooms {
+    top: 116px;
+  }
+  .bw[data-room="Glasshouse"] .shCaption {
+    top: 165px;
+  }
+  .bw .shShelf button {
+    padding: 4px 6px;
+    font-size: 11px;
+  }
+  .bw .shShelf div:first-child {
+    max-width: 100%;
+    justify-content: start;
+    flex-wrap: nowrap;
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  .bw .shShelf div:first-child button {
+    flex-shrink: 0;
+  }
+  .bw .shFire {
+    left: 79%;
+    top: 44%;
+  }
+}
+@media (max-height: 570px) {
+  .shRooms {
+    top: 73px;
+    left: 2vw;
+  }
+  .bw .shRooms button,
+  .bw .shShelf button {
+    font-size: 11px;
+    min-height: 25px;
+    padding: 4px 6px;
+  }
+  .shCaption {
+    left: 2vw;
+    top: 38%;
+  }
+  .bw .shCaption small {
+    font-size: 9px;
+  }
+  .bw .shCaption h2 {
+    font-size: 22px;
+  }
+  .shShelf {
+    bottom: 1%;
+    padding: 3px;
+  }
+  .shSpecimen {
+    height: 45%;
+    bottom: 23%;
+  }
+  .bw .shShelf div:first-child {
+    max-width: 48vw;
+    justify-content: start;
+    flex-wrap: nowrap;
+    overflow: auto;
+  }
+  .bw .shShelf div:first-child button {
+    flex-shrink: 0;
+  }
+}

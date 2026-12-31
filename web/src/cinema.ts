@@ -18,6 +18,7 @@ export function cinema(
   high: boolean,
   still: boolean,
   auto: boolean,
+  tour: boolean,
   fallback: () => void,
 ) {
   const renderer = new T.WebGLRenderer({
@@ -88,7 +89,8 @@ export function cinema(
       night ? 0.83 : 1.72,
     ),
   );
-  const disposeGarden = buildGarden(scene, season, xp, high, night);
+  const wind = { value: 0 };
+  const disposeGarden = buildGarden(scene, season, xp, high, night, wind);
   const pool = new T.WebGLRenderTarget(high ? 960 : 512, high ? 540 : 288);
   const mirror = new T.Matrix4();
   const water = new T.Mesh(
@@ -116,11 +118,12 @@ export function cinema(
   function paint(now: number) {
     if (disposed || document.hidden) return;
     const t = still ? 0 : (now - start) / 1000;
-    const z = motion.zoom,
+    wind.value = t;
+    const z = tour && !still ? 0.5 - 0.5 * Math.cos(t * 0.26) : motion.zoom,
       narrow = cam.aspect < 1;
     const aim = narrow ? 1.32 : 0.18;
     cam.position.set(
-      aim + motion.x * 0.68 + 0.39 * Math.sin(t * 0.18),
+      aim + motion.x * 0.68 + (tour ? 2.35 : 0.39) * Math.sin(t * 0.18),
       3.68 - z * 0.96 + motion.y * 0.28,
       17.5 - z * 7.2,
     );

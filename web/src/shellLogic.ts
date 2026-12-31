@@ -36,6 +36,7 @@ export const accents = {
   Berry: ["#a63b70", "#ffabd3"],
 };
 export type Preferences = {
+  sanctuary?: import("./sanctuaryLogic").Keepsakes;
   view?: import("./views").View;
   atmosphere?: import("./views").Atmosphere;
   dial?: boolean;

@@ -732,3 +732,17 @@ import { slowFrames } from "./src/cinemaSettings.ts";
 assert.equal(slowFrames(4, Infinity), 0);
 assert.equal(slowFrames(5, 120), 6);
 assert.equal(slowFrames(5, 40), 0);
+
+import { collection, hydrate, sunlight } from "./src/sanctuaryLogic.ts";
+assert.deepEqual(collection(0,0,0).map(x=>x.open),[true,false,false,false,false]);
+assert.deepEqual(collection(100,3,0).map(x=>x.open),[true,true,true,false,false]);
+assert.ok(collection(300,3,1).every(x=>x.open));
+assert.equal(hydrate(undefined,2,false),undefined);
+const shelf={decor:1,drops:[2,0]};
+const grown=hydrate(shelf,0,true);
+assert.equal(grown.drops[0],3);
+assert.equal(grown.decor,1);
+assert.equal(shelf.drops[0],2);
+assert.equal(hydrate(grown,0,true).drops[0],3);
+assert.deepEqual([4,5,8,17,19].map(sunlight),["Night","Golden hour","Day","Golden hour","Night"]);
+console.log("Passed sanctuary unlocks, watering caps, immutable décor and local light");

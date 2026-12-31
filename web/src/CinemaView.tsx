@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Sky, Season } from "./gardenWorld";
 import type { cinema } from "./cinema";
 export function CinemaView({
+  tour,
   sky,
   season,
   xp,
@@ -10,6 +11,7 @@ export function CinemaView({
   auto,
   failed,
 }: {
+  tour: boolean;
   sky: Sky;
   season: Season;
   xp: number;
@@ -42,6 +44,7 @@ export function CinemaView({
           high,
           quiet,
           auto,
+          tour,
           fail,
         );
         show(true);
@@ -52,11 +55,11 @@ export function CinemaView({
       engine.current?.close();
       engine.current = null;
     };
-  }, [sky, season, xp, high, quiet, auto]);
+  }, [sky, season, xp, high, quiet, auto, tour]);
   return (
     <>
       <div className="cwStage" aria-hidden="true" ref={host} />
-      {ready && (
+      {ready && !tour && (
         <button
           className="cwZoom"
           aria-pressed={zoom}
