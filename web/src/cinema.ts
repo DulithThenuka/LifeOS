@@ -1,3 +1,4 @@
+import { butterflies } from "./flight";
 import * as T from "three";
 import { gsap } from "gsap";
 import type { Season, Sky } from "./gardenWorld";
@@ -19,6 +20,7 @@ export function cinema(
   still: boolean,
   auto: boolean,
   tour: boolean,
+  rare: boolean,
   fallback: () => void,
 ) {
   const renderer = new T.WebGLRenderer({
@@ -44,6 +46,7 @@ export function cinema(
         : ["#605893", "#ffb079", "#ffdc80", "#d18b89"];
   const sun = new T.Vector3(-0.234, day ? 0.157 : 0.084, -1).normalize();
   const common = {
+    clock: { value: 0 },
     sun: { value: sun },
     glow: { value: new T.Color(sunlight) },
     night: { value: +night },
@@ -112,20 +115,25 @@ export function cinema(
     last = -Infinity,
     disposed = false,
     near = false;
-  const motion = { zoom: 0, x: 0, y: 0 };
+  const flock = night || rain || season === "Winter" ? null : butterflies(scene, high, rare);
+  const fog = scene.fog;
+  const motion = { angle: 0, zoom: 0, x: 0, y: 0 };
   const look = new T.Vector3();
   const start = performance.now();
   function paint(now: number) {
     if (disposed || document.hidden) return;
     const t = still ? 0 : (now - start) / 1000;
     wind.value = t;
+    common.clock.value = t;
+    fog.density = (rain ? .043 : .023) + Math.sin(t*.23)*.003;
+    flock?.tick(t);
     const z = tour && !still ? 0.5 - 0.5 * Math.cos(t * 0.26) : motion.zoom,
       narrow = cam.aspect < 1;
     const aim = narrow ? 1.32 : 0.18;
     cam.position.set(
-      aim + motion.x * 0.68 + (tour ? 2.35 : 0.39) * Math.sin(t * 0.18),
+      aim + Math.sin(motion.angle)*(17.5-z*7.2) + motion.x * 0.68 + (tour ? 2.35 : 0.39) * Math.sin(t * 0.18),
       3.68 - z * 0.96 + motion.y * 0.28,
-      17.5 - z * 7.2,
+      (17.5 - z * 7.2)*Math.cos(motion.angle),
     );
     look.set(aim + (1.35 - aim) * z, 1.64 + 0.63 * z, 0);
     cam.lookAt(look);
@@ -197,6 +205,12 @@ export function cinema(
   surface.addEventListener("webglcontextlost", lost);
   resume();
   return {
+    rotate(angle: number) {
+      if (still) {
+        motion.angle = angle;
+        paint(performance.now());
+      } else gsap.to(motion, {angle, duration:.55, overwrite:"auto"});
+    },
     visit(on: boolean) {
       near = on;
       if (still) {
@@ -212,6 +226,7 @@ export function cinema(
     },
     close() {
       disposed = true;
+      flock?.close();
       cancelAnimationFrame(id);
       observer.disconnect();
       gsap.killTweensOf(motion);

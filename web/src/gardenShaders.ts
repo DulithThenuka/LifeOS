@@ -7,7 +7,7 @@ void main(){
 export const skyFragment = `
 varying vec3 v;
 uniform vec3 zenith,horizon,sun,glow;
-uniform float night,rain;
+uniform float night,rain,clock;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){
  vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -17,7 +17,7 @@ void main(){
  vec3 d=normalize(v);
  float a=distance(d,sun);
  vec3 col=mix(horizon,zenith,smoothstep(-.04,.37,d.y));
- vec2 cloud=d.xy*vec2(7.,35.);
+ vec2 cloud=d.xy*vec2(7.,35.)+vec2(clock*.027,0.);
  float n=noise(cloud)*.6+noise(cloud*2.4)*.28+noise(cloud*5.)*.12;
  col=mix(col,horizon,.42*smoothstep(.48,.79,n));
  col+=glow*(.52*exp(-a*6.)+1.45*exp(-a*28.)+2.*(1.-smoothstep(.034,.036,a)))*(1.-rain);

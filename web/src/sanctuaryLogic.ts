@@ -1,4 +1,4 @@
-export type Keepsakes = { decor?: number; drops?: number[]; specimen?: number };
+export type Keepsakes = { lanterns?: number; decor?: number; drops?: number[]; specimen?: number };
 export type CollectionProps = {
   xp: number;
   best: number;

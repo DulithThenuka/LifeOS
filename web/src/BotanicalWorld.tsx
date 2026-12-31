@@ -22,6 +22,9 @@ import { Ripples, Wildlife, Pond } from "./Pond";
 import { Soundscape } from "./Soundscape";
 import { sunlight, type CollectionProps } from "./sanctuaryLogic";
 import "./sanctuary.css";
+import { visitor } from "./ecosystem";
+import { Atmosphere } from "./Atmosphere";
+import "./ecosystem.css";
 type Props = CollectionProps & {
   habits: Habit[];
   day: Day;
@@ -71,6 +74,9 @@ function Retreat({
   const [tour, play] = useState(false);
   const [auto, follow] = useState(false);
   const outside = room === "Garden";
+  const [angle, turn] = useState(0);
+  const rare = visitor(xp, best);
+  const lanterns = saved?.lanterns ?? 0;
   const cove = xp >= 200;
   useEffect(() => {
     if (!auto) return;
@@ -215,7 +221,7 @@ function Retreat({
               />
             </>
           ) : (
-            <CinemaView
+            <CinemaView rare={rare} angle={angle}
               tour={tour}
               auto={quality === "Auto"}
               sky={sky}
@@ -236,7 +242,7 @@ function Retreat({
             }
             aria-hidden="true"
           >
-            {Array.from({ length: sky === "Rain" ? 96 : 35 }, (_, i) => (
+            {Array.from({ length: mode === "Eco" ? 18 : sky === "Rain" ? 80 : 32 }, (_, i) => (
               <i
                 key={i}
                 className={
@@ -247,7 +253,7 @@ function Retreat({
                       : season === "Winter"
                         ? "flake"
                         : i % 7
-                          ? "petal"
+                          ? season === "Autumn" ? "fallLeaf" : "petal"
                           : "wing"
                 }
                 style={
@@ -261,6 +267,7 @@ function Retreat({
               />
             ))}
           </div>
+          <Atmosphere sky={sky} season={season} lanterns={lanterns} eco={mode === "Eco"} rare={rare} />
           <Ripples still={quiet || systemQuiet} />
           <Wildlife night={sky === "Night"} />
         </>
@@ -350,6 +357,21 @@ function Retreat({
                 </button>
               ))}
             </div>
+            <small>Lantern placement</small>
+            <div>
+              {["None", "West bank", "East bank", "Both banks"].map((label, i) =>
+                <button key={label} aria-pressed={lanterns === i}
+                  onClick={() => save({...saved, lanterns:i})}>{label}</button>)}
+            </div>
+            {mode !== "Eco" && <>
+              <small>Camera · {angle === 0 ? "Centre" : Math.round(angle*5.27)+"°"}</small>
+              <div>
+                <button disabled={angle <= -3} onClick={() => turn(angle-1)}>Rotate left</button>
+                <button disabled={angle >= 3} onClick={() => turn(angle+1)}>Rotate right</button>
+              </div>
+              <button onClick={() => turn(0)}>Centre camera</button>
+            </>}
+            <p>{rare ? "Blue morpho unlocked · Look on a dry day outside winter." : "Blue morpho · Reach 100 XP or a 3-day streak."}</p>
             <small>Season</small>
             <div>
               {seasons.map((s) => (

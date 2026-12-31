@@ -746,3 +746,13 @@ assert.equal(shelf.drops[0],2);
 assert.equal(hydrate(grown,0,true).drops[0],3);
 assert.deepEqual([4,5,8,17,19].map(sunlight),["Night","Golden hour","Day","Golden hour","Night"]);
 console.log("Passed sanctuary unlocks, watering caps, immutable décor and local light");
+
+import {feedingSpot, visitor, gardenAngle} from "./src/ecosystem.ts"
+assert.deepEqual(feedingSpot(-1,150), {x:15,y:85})
+assert.deepEqual(feedingSpot(NaN,32), {x:50,y:32})
+assert.equal(visitor(99,2),false)
+assert.equal(visitor(100,0),true)
+assert.equal(visitor(0,3),true)
+assert.equal(gardenAngle(9),gardenAngle(3))
+assert.equal(gardenAngle(-3),-gardenAngle(3))
+console.log("Passed koi feeding bounds, morpho unlocks and camera limits")

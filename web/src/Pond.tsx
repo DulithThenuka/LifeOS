@@ -1,4 +1,5 @@
-import { memo, useState, type MouseEvent } from "react";
+import { feedingSpot } from "./ecosystem";
+import { useEffect, useRef, memo, useState, type MouseEvent } from "react";
 const fish = ["#ff7538", "#ffc546", "#fff3dc", "#ff662b", "#fcbd41", "#fff9ed"];
 const Koi = memo(function Koi({ i }: { i: number }) {
   return (
@@ -42,16 +43,20 @@ const Koi = memo(function Koi({ i }: { i: number }) {
   );
 });
 export function Ripples({
+  feed,
   pond = false,
   still = false,
 }: {
+  feed?: (x:number,y:number)=>void;
   pond?: boolean;
   still?: boolean;
 }) {
   const [rings, set] = useState<{ x: number; y: number; t: number }[]>([]);
   function tap(e: MouseEvent<HTMLButtonElement>) {
-    if (still) return;
     const rect = e.currentTarget.getBoundingClientRect();
+    feed?.(e.detail ? 100*(e.clientX-rect.left)/rect.width : 50,
+      e.detail ? 100*(e.clientY-rect.top)/rect.height : 50);
+    if (still) return;
     set((old) => [
       ...old.slice(-5),
       {
@@ -78,8 +83,31 @@ export function Ripples({
   );
 }
 export function Pond({ cove, still }: { cove: boolean; still: boolean }) {
+  const host = useRef<HTMLDivElement>(null);
+  const [spot, scatter] = useState<{x:number;y:number}|null>(null);
+  function feed(x:number,y:number) { scatter(feedingSpot(x,y)); }
+  useEffect(() => {
+    if (!spot || !host.current) return;
+    const timer = window.setTimeout(() => scatter(null), 3600);
+    const box = host.current.getBoundingClientRect();
+    const swimmers = still ? [] : Array.from(host.current.querySelectorAll<SVGElement>(".shFish"), (el,i) => {
+      const a = i*Math.PI/3;
+      const tx = box.width*spot.x/100 + Math.cos(a)*el.clientWidth*.51;
+      const ty = box.height*spot.y/100 + Math.sin(a)*el.clientWidth*.51;
+      const style = getComputedStyle(el);
+      const base = style.transform;
+      const angle = (i%2 ? 0 : 180) + i*60;
+      const target = {transform:'translate('+(tx-parseFloat(style.left))+'px,'+(ty-parseFloat(style.top))+'px) rotate('+angle+'deg)'};
+      el.style.animationPlayState = "paused";
+      const animation = el.animate([{transform:base}, {...target,offset:.47},
+        {...target,offset:.68}, {transform:base}],
+        {duration:3400, easing:"ease-in-out"});
+      return () => { animation.cancel(); el.style.animationPlayState = ""; };
+    });
+    return () => { window.clearTimeout(timer); swimmers.forEach(stop=>stop()); };
+  }, [spot, still]);
   return (
-    <div className={"shPond" + (cove ? " shCove" : "")}>
+    <div ref={host} className={"shPond" + (cove ? " shCove" : "")}>
       {fish.map((_, i) => (
         <Koi key={i} i={i} />
       ))}
@@ -97,7 +125,12 @@ export function Pond({ cove, still }: { cove: boolean; still: boolean }) {
           {i % 4 === 0 && <b>✿</b>}
         </i>
       ))}
-      <Ripples pond still={still} />
+      <Ripples pond still={still} feed={feed} />
+      {spot && <i className="ecoFood" style={{left:spot.x+"%",top:spot.y+"%"}}/>}
+      <div className="ecoFeed">
+        <button onClick={()=>feed(50,55)}>Feed koi</button>
+        <span role="status">{spot ? "Food scattered" : "Or tap the water"}</span>
+      </div>
     </div>
   );
 }
