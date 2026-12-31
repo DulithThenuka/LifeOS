@@ -148,3 +148,20 @@ audio, a volume slider, camera tour and device-local lighting. Audio
 starts off and closes on exit. 3D tours glide around the garden and Eco
 uses a slow pan. Local time checks the device clock every 30 seconds.
 Manual lighting overrides it. Motion settings suppress moving effects.
+
+## Phase 16.8 — Living ecosystem
+
+In Garden, open Scene to place lanterns on either or both banks. This preference
+travels with the botanical collection. Balanced and High allow three camera
+steps in each direction. Centre camera resets the angle. The existing glasshouse
+zoom and automatic tour are still available.
+
+Butterflies appear during dry daylight and golden hour outside winter. A blue
+morpho joins them at 100 XP or a three-day habit streak. Eco uses a flat blue
+butterfly and fewer particles. The WebGL flock shares a single instanced mesh.
+Look for drifting clouds, mist, autumn leaves, rain rings and the night sky.
+
+Tap the pond to scatter food or use Feed koi for a central feeding spot.
+The fish approach and return to their previous routes. With motion paused,
+food appears without moving the fish. Feeding awards no XP, writes no habit
+data and leaves no history. Camera rotation lasts for this garden visit.
