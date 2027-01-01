@@ -783,3 +783,65 @@ import { journalIndex, journalWeek } from "./src/growthJournalLogic.ts";
   assert.equal(hydrate(undefined,5,true).drops[5],1);
   console.log("Passed growth calendar, partial days, rollover, undo and Quiet rose");
 }
+
+import { capture, arrange, applyDraft, patterns, briefing } from "./src/intelligenceLogic.ts";
+{
+  const db=initial(), day="2026-12-31", tomorrow="2027-01-01", now=new Date(2026,11,31,8);
+  const task={id:1,title:"Study",time:600,min:45,kind:"Focus",fixed:true};
+  db.days[day]={...empty(),tasks:[task,{...task,id:2,time:null,fixed:false,title:"Research"}]};
+  const plan=capture(db,"Study tomorrow at 9 am for 45 minutes\nWalk tomorrow at 10 am for 20 min",now);
+  assert.equal(plan.day,tomorrow);
+  assert.equal(plan.additions.length,2);
+  assert.equal(plan.additions[0].time,540);
+  assert.equal(plan.additions[1].kind,"Wellness");
+  assert.equal(db.days[tomorrow],undefined);
+  assert.equal(applyDraft(db,db.days,plan,now)[tomorrow].tasks.length,2);
+  assert.equal(applyDraft(db,{...db.days},plan,now),null);
+  assert.equal(capture(db,"Walk at 6 am",now).additions.length,0);
+  assert.equal(capture(db,"Read at 25:00",now).additions.length,0);
+  assert.equal(capture(db,"Walk tomorrow\nRead today",now).additions.length,0);
+  assert.equal(capture(db,"Read\nRead",now).additions.length,0);
+  assert.equal(capture(db,"Walk at 10 am",now).additions[0].time,645);
+  const draft=arrange(db.days[day].tasks,day,480,10);
+  assert.equal(draft.moves.length,1);
+  assert.equal(draft.moves[0].time,545);
+  assert.equal(applyDraft(db,db.days,draft,new Date(2026,11,31,10)),null);
+  assert.equal(db.days[day].tasks[1].time,null);
+  assert.equal(arrange(db.days[day].tasks,day,1250,10).moves.length,0);
+  assert.match(briefing(db.days[day].tasks,601).reminder,/Now/);
+  assert.equal(patterns(db,day).peak,null);
+  db.focus={history:[day,"2026-12-30","2026-12-29",tomorrow].map(d=>({day:d,minutes:30,buckets:[{day:d,hour:11,ms:1800000}]}))};
+  db.goals=[{id:"demo",title:"Test",due:tomorrow}];
+  db.days[day].tasks=[1,2,3].map(id=>({...task,id,done:id!==3,milestone:{goal:"demo",completed:id===3?undefined:day}}));
+  const m=patterns(db,day);
+  assert.equal(m.hours[11],90);
+  assert.equal(m.peak,11);
+  assert.equal(m.goals[0].eta,"2027-01-14");
+  console.log("Passed local capture, schedule protection, focus patterns and goal estimates");
+}
+
+import {rowsFor as reviewRows,normalizePlan,revise,checkRows,approved} from "./src/planReview.ts";
+{
+  const db=initial(), now=new Date(2027,0,1,8);
+  const plan=capture(db,normalizePlan("හෙට 09:00 විනාඩි 45 පාඩම් කරන්න\nWalk tomorrow at 11 am for 20 minutes"),now);
+  assert.equal(plan.day,"2027-01-02");
+  assert.equal(plan.additions[0].title,"පාඩම් කරන්න");
+  assert.equal(plan.additions[0].min,45);
+  const rows=reviewRows(plan);
+  assert.equal(revise(rows,"move 2 to 24:00"),null);
+  assert.equal(revise(rows,"skip 0"),null);
+  assert.match(checkRows(revise(rows,"Move 2 to 09:30"),[],0),/overlaps/);
+  assert.match(checkRows(revise(rows,"Move 2 to 23:59"),[],0),/midnight/);
+  assert.match(checkRows(rows,[{id:-1,title:"Busy",time:540,min:30}],0),/Busy/);
+  assert.match(checkRows([{...rows[0],min:0}],[],0),/720/);
+  assert.match(checkRows(rows,[],600),/upcoming/);
+  const picked=revise(revise(rows,"මාරු කරන්න 2 14:30"),"ඉවත් කරන්න 1");
+  const chosen=approved(plan,picked);
+  assert.equal(chosen.additions.length,1);
+  assert.equal(chosen.additions[0].time,870);
+  assert.equal("included" in chosen.additions[0],false);
+  assert.equal(rows[0].included,true);
+  assert.equal(checkRows(picked,[],0),"");
+  assert.equal(applyDraft(db,db.days,chosen,now)[plan.day].tasks.length,1);
+  console.log("Passed selective approval, bilingual edits, time bounds and conflict checks");
+}
