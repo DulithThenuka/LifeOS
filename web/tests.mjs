@@ -845,3 +845,33 @@ import {rowsFor as reviewRows,normalizePlan,revise,checkRows,approved} from "./s
   assert.equal(applyDraft(db,db.days,chosen,now)[plan.day].tasks.length,1);
   console.log("Passed selective approval, bilingual edits, time bounds and conflict checks");
 }
+
+import {dayFacts, priorities} from "./src/dailyPriorities.ts";
+{
+  const db=initial(), today="2027-01-01";
+  const t=(id,time,min,extra={})=>({id,time,min,title:"Task "+id,kind:"Personal",...extra});
+  const day=db.days[today]={...empty(),values:{0:4},tasks:[t(1,540,30),t(2,null,40,{star:true}),t(3,null,10),t(4,410,30,{done:true})]};
+  db.habits=db.habits.slice(0,1);
+  db.days["2026-12-31"]={...empty(),values:{0:2}};
+  db.goals=[{id:"g",due:"2026-12-30",title:"Project"},{id:"later",due:"2027-01-09",title:"Later"}];
+  const facts=dayFacts(db,today);
+  assert.equal(facts.score,38);
+  assert.equal(facts.due.length,1);
+  assert.equal(facts.recovery.missed,true);
+  assert.equal(priorities(facts,520).pick.id,3);
+  assert.equal(priorities(facts,530).pick.id,1);
+  assert.equal(priorities(facts,540).pick.id,1);
+  assert.equal(priorities(facts,570).pick.id,2);
+  assert.deepEqual(priorities(facts,570).ordered.map(t=>t.id),[4,1,2,3]);
+  assert.equal(day.tasks[0].id,1);
+  day.tasks.forEach(t=>t.done=true);
+  day.values[0]=8;
+  assert.equal(dayFacts(db,today).score,100);
+  day.tasks[0].done=false;
+  assert.equal(dayFacts(db,today).score,88);
+  db.habits=[];
+  assert.equal(dayFacts(db,today).score,75);
+  day.tasks=[];
+  assert.equal(dayFacts(db,today).score,null);
+  console.log("Passed Command Center priority, free time, overdue goals, recovery and scoring");
+}
