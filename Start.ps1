@@ -14,7 +14,7 @@ if ($busy) {
     $ownerIds = ($busy | Select-Object -ExpandProperty OwningProcess -Unique) -join ', '
     throw "Port $lifePort is already in use by PID $ownerIds. Stop the previous Life OS terminal with Ctrl+C, then retry. No process was stopped."
 }
-Write-Host 'Life OS Phase 16.9 beta - Growth intelligence'
+Write-Host 'Life OS Phase 17.1 beta - Copilot Experience'
 function Invoke-LifeTool {
     param([string]$Program, [string[]]$Arguments)
     & $Program @Arguments

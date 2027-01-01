@@ -1,3 +1,4 @@
+import { Intelligence } from "./Intelligence";
 import { GrowthJournal } from "./GrowthJournal";
 import { BotanicalWorld } from "./BotanicalWorld";
 import { Lake } from "./Lake";
@@ -905,6 +906,8 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
         ) : page === "Finance" ? (
           <Finance store={store} today={today} />
         ) : page === "Copilot" ? (
+          <>
+          <Intelligence db={db} today={today} minute={hour*60+clock.getMinutes()} patch={patch} select={setDate} />
           <Copilot
             key={jumpId}
             openSettings={destination === "settings"}
@@ -914,6 +917,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
             date={date}
             select={setDate}
           />
+          </>
         ) : (
           journal
         )}

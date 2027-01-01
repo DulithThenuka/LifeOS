@@ -1,0 +1,75 @@
+.intel {container-type:inline-size;color:var(--ink);margin-top:18px;overflow-wrap:anywhere}
+.inTop,.inTop>div,.inActions,.inAxis,.inArrange {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.inTop,.inAxis,.inArrange {justify-content:space-between}
+.inTop {margin-bottom:16px}
+.inTop h2 {margin:0}
+.intel button {font-size:13px;min-height:38px;padding:8px 12px;border-radius:11px}
+.inTop button {background:transparent;color:var(--muted)}
+.inTop button[aria-pressed=true] {color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.inGrid {display:grid;grid-template-columns:1.1fr 1fr;gap:24px}
+.inSky {position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 90% 110%,#ac6b83,transparent 55%),linear-gradient(125deg,#172243,#40396c);padding:26px;border-radius:18px;color:white}
+.inSky:before,.inSky:after {content:"";position:absolute;border:1px solid #fff3;width:420px;height:200px;border-radius:50%;transform:rotate(-39deg);bottom:-85px;right:-140px;z-index:-1;box-shadow:0 0 0 13px #ffffff0a,0 0 0 32px #ffffff09}
+.inSky:after {width:34px;height:34px;background:#ffe1a6;box-shadow:0 0 32px #ffcb87;right:28px;bottom:22px}
+.intel .inSky h3,.inDraft label {font:normal 26px/1.15 Georgia,serif;letter-spacing:-.55px}
+.intel .inSky h3 {color:#fff9e8;margin:20px 0;font-size:clamp(26px,3cqw,39px)}
+.intel .inSky small,.intel .inSky p,.inAxis {color:#eae6ff;line-height:1.5;font-size:14px}
+.intel .inSky button {border:1px solid #ffffff38;background:#17152c65;color:#fff}
+.inSky {padding-bottom:60px}
+.inBars {display:flex;align-items:end;gap:3px;height:82px}
+.inBars i {flex:1;background:linear-gradient(#ffeacc,#f2acb9);border-radius:5px}
+.inDraft {min-width:0}
+.inDraft p,.inArrange span,.inDraft small {font-size:13px;color:var(--muted);line-height:1.45;margin:8px 0}
+.inDraft textarea {resize:vertical;width:100%;min-height:82px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit}
+.inActions {margin:10px 0}
+.inArrange,.inReview {margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+@container(max-width:740px){.inGrid {grid-template-columns:1fr}.inTop button {padding:7px}.inTop>div {gap:2px}.inSky{padding:19px 18px 56px}}
+
+/* Review is separate from the briefing so long batches do not stretch the sky. */
+.intel .inGrid {align-items:start}
+.intel .inSky {min-height:310px;padding-right:clamp(26px,10cqw,130px);padding-bottom:28px}
+.inSky .prOrb {position:absolute;right:3%;top:20%;width:clamp(76px,9cqw,112px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 37% 27%,white,#ffdda9 12%,#e399ca 33%,#9072d5 58%,#4c3d86 70%,#feaacc);box-shadow:0 0 36px #efbdd880,inset -5px -5px 14px #ffdccc;pointer-events:none}
+.prOrb i {position:absolute;inset:-6%;border-radius:48% 52% 43% 57%;border:1px solid #ffffffa6;animation:prOrbit 11s linear infinite}
+.prOrb i:nth-child(2){inset:-12%;animation:prOrbit 17s linear reverse infinite}
+.prOrb i:nth-child(3){inset:5%;animation-duration:7s}
+.prOrb i:after {content:"";position:absolute;width:5px;height:5px;left:48%;top:-3px;border-radius:50%;background:#fffadf;box-shadow:0 0 10px white}
+@keyframes prOrbit {to{transform:rotate(360deg)}}
+.prWave,.prHead,.prFollow,.prMin,.prItem label {display:flex;align-items:center;gap:8px}
+.prHead {justify-content:space-between;flex-wrap:wrap}
+.prWave {color:var(--accent);height:34px;font-size:13px}
+.prWave i {width:3px;height:20px;background:currentColor;animation:prBeat .65s ease-in-out infinite alternate}
+@keyframes prBeat {to{transform:scaleY(.18)}}
+.prStill :is(.prOrb i,.prWave i){animation:none}
+@media(prefers-reduced-motion:reduce){.prOrb i,.prWave i{animation:none}}
+.prWrap {border-top:1px solid var(--line);margin-top:20px;padding-top:18px}
+.prWrap h3 {font:24px Georgia,serif;margin:0}
+.prHead span,.prItem label,.prTimeline small {font-size:13px;color:var(--muted)}
+.prLayout {display:grid;grid-template-columns:1.85fr 1fr;align-items:start;gap:18px;margin-top:16px}
+.prLayout>div {min-width:0}
+.prItem {display:grid;align-items:center;grid-template-columns:43px minmax(110px,1fr) 130px 94px 110px;gap:7px;margin-bottom:9px;padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:14px}
+.prItem[data-off=true] {background:transparent}
+.prItem[data-off=true] :is(input:not([type=checkbox]),select){opacity:.55}
+.prWrap :is(input,select){width:100%;min-width:0;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px;border-radius:9px;min-height:38px;font-size:13px}
+.prWrap input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px;min-height:0;margin:0}
+.prFollow button {flex-shrink:0}
+.prTimeline {padding:16px;background:var(--bg);border-radius:16px}
+.prTimeline>div {display:grid;grid-template-columns:48px 1fr;gap:10px;padding:9px 0;font-size:14px}
+.prTimeline time {color:var(--muted);font-variant-numeric:tabular-nums}
+.prTimeline span {border-left:3px solid #9576de;padding-left:10px}
+.prTimeline [data-kind=Wellness] span {border-color:#35ad8a}
+.prTimeline [data-kind=Personal] span {border-color:#e5a356}
+.prIssue {background:#ffece8;color:#842c2a;padding:12px;border-radius:12px}
+@container(max-width:940px){.prLayout{grid-template-columns:1fr}}
+@container(max-width:740px){
+  .intel .inSky{padding:21px 18px 40px}
+  .inSky .prOrb{width:44px;top:18px;right:20px}
+  .intel .inSky h3 {margin-top:32px}
+  .prItem{grid-template-columns:42px 1fr 1fr}
+  .prTitle {grid-column:2/-1}
+  .prItem input[type=time]{grid-column:1/3}
+  .prItem select{grid-column:1/-1}
+  .prFollow {flex-wrap:wrap}
+}
+.prWrap .prMin {white-space:nowrap;gap:4px;overflow-wrap:normal}
+.prWrap .prMin input {width:65px;flex:1;margin:0}
+.prWrap .prItem :is(input,select),.prFollow input {margin-block:0}
+.prTimeline small {white-space:nowrap}
