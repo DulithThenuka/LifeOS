@@ -1,0 +1,46 @@
+.dc {margin-top:14px;container-type:inline-size;border:1px solid var(--line);border-radius:20px;background:linear-gradient(115deg,var(--card),var(--card) 56%,var(--petal));box-shadow:var(--lift);color:var(--ink);overflow-wrap:anywhere}
+.dc button {background:transparent;border:0;border-radius:11px;color:inherit;cursor:pointer;min-width:0;text-align:left;padding:8px;font:inherit;font-size:14px}
+.dc button:is(:hover,[aria-expanded=true]) {background:var(--soft);color:var(--accent)}
+.dcSummary,.dcScore,.dcTools,.dcLine,.dcTask,.dcDeadline,.dcMeter {display:flex;align-items:center;gap:10px}
+.dcSummary {padding:9px 16px;gap:22px}
+.dc small {display:block;color:var(--muted);font-size:12px;font-weight:500;line-height:1.5}
+.dc .dcScore {font-weight:600}
+.dcScore>span:first-child {padding:4px;border-radius:50%}
+.dcScore b {display:grid;place-items:center;width:49px;height:49px;border-radius:50%;background:var(--card);color:var(--ink);font-size:14px}
+.dcNext {flex:1}
+.dcNext strong {display:block;font:22px/1.2 Georgia,serif;letter-spacing:-.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}
+.dc .dcNext small,.dc .dcBrief small {color:var(--accent);font-weight:600}
+.dcTools button,.dc .dcLine button,.dcBrief button {display:flex;align-items:center;gap:6px;background:var(--soft);color:var(--accent);font-weight:600;font-size:13px;padding:12px}
+.dcTools button[aria-expanded=true],.dcTools button[aria-expanded=true]:hover {color:var(--card);background:var(--accent)}
+.dc [data-urgent=true]:before {content:"";background:#e67c49;border-radius:50%;width:7px;height:7px}
+.dcBody {border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:24px;padding:20px 24px}
+.dcLine,.dcDeadline {justify-content:space-between;width:100%;margin-bottom:10px}
+.dcLine h2 {margin:0;font:25px Georgia,serif}
+.dcBody p {line-height:1.5;font-size:14px;color:var(--muted);margin:10px 0}
+.dcTask {border-radius:13px;padding:4px 10px;gap:5px}
+.dcTask[data-next=true] {background:var(--soft)}
+.dcTask[data-done=true] .dcEdit span {text-decoration:line-through;color:var(--muted)}
+.dc .dcTick {border:1px solid var(--muted);border-radius:50%;width:24px;height:24px;display:grid;place-items:center;padding:0;flex:none;color:var(--accent)}
+.dcEdit {display:grid;grid-template-columns:62px 1fr auto;align-items:center;gap:8px;flex:1}
+.dcEdit time {font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.dcBrief {background:var(--bg);border-radius:15px;padding:18px;align-self:start}
+.dcBrief>div {margin-top:15px;border-top:1px solid var(--line)}
+.dcMeter {padding:8px 0;font-size:14px}
+.dcMeter span {width:32%}
+.dcMeter progress {flex:1;min-width:0;accent-color:var(--accent);height:12px}
+.osRoot .dcFloat {position:fixed;bottom:24px;right:16px;z-index:3;width:48px;height:48px;border:2px solid var(--card);border-radius:50%;display:grid;place-items:center;color:var(--card);background:var(--accent);box-shadow:0 6px 19px #23133533;cursor:pointer}
+@media(max-width:1080px){.osRoot .dcFloat {bottom:calc(80px + env(safe-area-inset-bottom));right:8px;width:40px;height:40px}}
+@container(max-width:850px){
+  .dcSummary {display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px;padding:8px}
+  .dcTools {grid-column:1/-1}
+  .dcTools button {flex:1;justify-content:center}
+  .dcBody {grid-template-columns:minmax(0,1fr);padding:14px;gap:12px}
+}
+@container(max-width:520px){
+  .dcScore>span+span {display:none}
+  .dcNext strong {font-size:19px}
+  .dcTools button {padding:10px 5px}
+  .dcTask {padding-inline:1px}
+  .dcEdit {grid-template-columns:52px 1fr auto;gap:5px}
+  .dc .dcEdit time {font-size:12px}
+}

@@ -1,3 +1,4 @@
+import { CommandCenter } from "./CommandCenter";
 import { Intelligence } from "./Intelligence";
 import { GrowthJournal } from "./GrowthJournal";
 import { BotanicalWorld } from "./BotanicalWorld";
@@ -724,7 +725,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
               <h1>
                 {page === "Today"
                   ? "Good " +
-                    (hour < 12
+                    (hour < 5 ? "night" : hour < 12
                       ? "morning"
                       : hour < 17
                         ? "afternoon"
@@ -767,6 +768,9 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
           </h1>
         )}
         {page === "Today" ? (
+          <>
+          {date === today && <CommandCenter {...shared} key={today} minute={hour*60+clock.getMinutes()}
+            edit={edit} update={update} adjust={adjust} />}
           <Home
             {...shared}
             profile={
@@ -807,6 +811,7 @@ function App({ snapshot }: { snapshot: Awaited<ReturnType<typeof load>> }) {
               Schedule: schedule,
             }}
           />
+          </>
         ) : page === "Security" ? (
           <Security
             owner={snapshot.owner}
